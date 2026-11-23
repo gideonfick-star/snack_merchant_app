@@ -1,0 +1,227 @@
+
+/* THE SNACK MERCHANT — QUOTATIONS */
+
+.tsm-quotations-panel {
+  --quote-gold: #d4af37;
+  --quote-cream: #f5e6bd;
+  --quote-bg: #111;
+  --quote-border: rgba(212, 175, 55, 0.45);
+
+  width: 100%;
+  max-width: 1100px;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 20px auto 60px;
+  padding: 20px;
+  color: var(--quote-cream);
+}
+
+/* HEADER */
+
+.tsm-quote-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.tsm-quote-header h2 {
+  margin: 0;
+  color: var(--quote-gold);
+  font-size: 23px;
+}
+
+.tsm-quote-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* BUTTONS */
+
+.tsm-quotations-panel button {
+  padding: 9px 15px;
+  border: 1px solid var(--quote-gold);
+  border-radius: 7px;
+  background: var(--quote-gold);
+  color: #111;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tsm-quotations-panel button:hover:not(:disabled) {
+  background: #f0cc65;
+}
+
+.tsm-quotations-panel button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* FORM */
+
+.tsm-quote-form {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 22px;
+  margin: 18px 0 28px;
+  background: var(--quote-bg);
+  border: 1px solid var(--quote-border);
+  border-radius: 12px;
+}
+
+.tsm-quote-form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.tsm-quote-form-header h3,
+.tsm-quote-form h3 {
+  color: var(--quote-gold);
+  font-size: 18px;
+}
+
+.tsm-quote-form-header span {
+  color: #aaa;
+  font-size: 12px;
+}
+
+/* CUSTOMER AND ITEM FIELDS */
+
+.tsm-quote-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+  margin-bottom: 16px;
+}
+
+.tsm-quote-form label {
+  display: block;
+  min-width: 0;
+  margin-bottom: 12px;
+  color: var(--quote-gold);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tsm-quote-form input,
+.tsm-quote-form textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 9px 11px;
+  background: #fff;
+  color: #111;
+  border: 1px solid #b99740;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.tsm-quote-form textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* REGISTER SEARCH */
+
+.tsm-quotations-panel input[type="search"] {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 11px;
+  border: 1px solid var(--quote-border);
+  border-radius: 7px;
+  background: #fff;
+  color: #111;
+}
+
+/* REGISTER TABLE */
+
+.tsm-quotations-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.tsm-quotations-panel th {
+  background: #1c1c1c;
+  color: var(--quote-gold);
+  text-align: left;
+  padding: 12px 10px;
+  border-bottom: 2px solid var(--quote-gold);
+  white-space: nowrap;
+}
+
+.tsm-quotations-panel td {
+  padding: 11px 10px;
+  color: var(--quote-cream);
+  border-bottom: 1px solid var(--quote-border);
+  vertical-align: middle;
+}
+
+.tsm-quotations-panel td button {
+  margin: 3px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .tsm-quotations-panel {
+    padding: 12px;
+  }
+
+  .tsm-quote-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tsm-quote-form {
+    padding: 14px;
+  }
+
+  .tsm-quote-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* Quotation theme: consistent, compact controls and stock composition */
+.tsm-quote-form select,.tsm-quote-form input,.tsm-quote-form textarea,
+.tsm-quote-email-modal input,.tsm-quote-email-modal textarea {
+  width:100%;box-sizing:border-box;min-height:38px;margin-top:6px;padding:9px 11px;
+  background:#fff9e9;color:#221b0b;border:1px solid #ad8a37;border-radius:7px;
+  font:inherit;font-size:13px;outline-offset:2px;
+}
+.tsm-quote-form select {appearance:none;padding-right:34px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23775b1e' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position:right 11px center;background-repeat:no-repeat;
+}
+.tsm-quote-form select:focus,.tsm-quote-form input:focus,.tsm-quote-form textarea:focus {border-color:#d4af37;outline:2px solid rgba(212,175,55,.25)}
+.tsm-quote-stock-picker,.tsm-quote-components {background:#1d1a14;border:1px solid rgba(212,175,55,.5);border-radius:9px;padding:13px;margin:12px 0}
+.tsm-quote-stock-results{max-height:230px;overflow:auto}
+.tsm-quote-stock-result,.tsm-quote-component{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(212,175,55,.2);font-size:12px;flex-wrap:wrap}
+.tsm-quote-component label{margin:0;max-width:130px}.tsm-quote-help{font-size:12px;color:#d7caa6}
+.tsm-quote-kind{max-width:350px}
+.tsm-quote-modal-backdrop{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+.tsm-quote-email-modal{background:#171717;color:#f5e6bd;border:2px solid #d4af37;border-radius:12px;max-width:560px;width:100%;padding:24px;max-height:90vh;overflow:auto}
+.tsm-quote-email-modal h3{color:#d4af37}.tsm-quote-email-modal label{display:block;margin:12px 0;font-size:13px;color:#d4af37;font-weight:700}
+@media(max-width:600px){.tsm-quote-component,.tsm-quote-stock-result{align-items:stretch;flex-direction:column}}
+
+/* Themed quotation feedback, never a browser alert */
+.tsm-quote-notice{position:sticky;top:10px;z-index:50;margin:12px 0 18px;padding:14px 16px;background:#1b1913;border:1px solid #d4af37;border-left:5px solid #d4af37;border-radius:9px;color:#f5e6bd;box-shadow:0 8px 24px rgba(0,0,0,.28);font-size:13px}
+.tsm-quote-notice strong{display:block;color:#d4af37;font-size:15px;margin-bottom:5px}
+.tsm-quote-notice p{margin:5px 0;line-height:1.5}
+.tsm-quote-notice--error{border-left-color:#e5a044}
+.tsm-quote-notice--error strong{color:#ffcf81}
+.tsm-quote-notice--success{border-left-color:#9bd5a1}
+.tsm-quote-notice--success strong{color:#bce7bd}
+.tsm-quote-notice-hint{color:#e5c98d}
+.tsm-quotations-panel .tsm-quote-notice-close{margin-top:8px;padding:6px 12px;background:transparent;color:#f5e6bd;font-size:12px}

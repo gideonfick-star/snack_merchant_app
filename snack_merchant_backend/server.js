@@ -1216,6 +1216,8 @@ app.post("/product-pricing", requireAdminAuth, async (req, res) => {
 
 // Clearance catalogue is isolated from the normal shop and remains inactive until approved.
 require('./clearance-routes')(app, pool, requireAdminAuth);
+// The Snack Merchant - Quotations Management
+require('./quotation-routes')(app, pool, requireAdminAuth, { fetchStockAvailability: fetchMainStockAvailability, resend });
 
 // ================= LOAD ORDERS =================
 

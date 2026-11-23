@@ -5,6 +5,7 @@ import "./App.css";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import ReactGA from "react-ga4";
+import Quotations from "./Quotations";
 
 
 const WHATSAPP_NUMBER = "27687597884";
@@ -23,8 +24,8 @@ const DELIVERY_TIERS = [
 
 const DELIVERY_METHOD = "PUDO Delivery";
 const API_BASE_URL =
-  window.location.hostname === "localhost"
-    ? "http://localhost:5000"
+  ["localhost", "127.0.0.1"].includes(window.location.hostname)
+    ? `http://${window.location.hostname}:5000`
     : "https://snack-merchant-app.onrender.com";
 const RESELLER_API_BASE_URL =
   "https://snack-merchant-reseller-app.onrender.com";    
@@ -6587,14 +6588,16 @@ ${data.get("eventDetails")}
     </div>
   </div>
 )}
-<a href="#cart" className="floating-cart">
-<span className="cart-icon">🛒</span>
-  {cartItemCount > 0 && (
-    <span className="cart-badge">
-      {cartItemCount}
-    </span>
-  )}
-</a>
+{!isAdmin && (
+  <a href="#cart" className="floating-cart">
+    <span className="cart-icon">🛒</span>
+    {cartItemCount > 0 && (
+      <span className="cart-badge">
+        {cartItemCount}
+      </span>
+    )}
+  </a>
+)}
  <div
   style={{
     position: "fixed",
@@ -6641,7 +6644,7 @@ ${data.get("eventDetails")}
         </div>
       </header>
 
-      {adminView !== "orders" && (
+      {(!isAdmin || adminView === "products") && (
   <>
     <section className="intro">
       <h2>Premium Snacks Delivered</h2>
@@ -6662,7 +6665,7 @@ ${data.get("eventDetails")}
   </>
 )}
 
-      {adminView !== "orders" && (
+   {(!isAdmin || adminView === "products") && (
   <>
     <section className="filters">
      {CUSTOMER_CATEGORIES.map((cat) => (
@@ -6710,6 +6713,13 @@ ${data.get("eventDetails")}
     >
       Orders Dashboard
     </button>
+    <button
+  type="button"
+  className={adminView === "quotations" ? "active-admin-tab" : ""}
+  onClick={() => setAdminView("quotations")}
+>
+  Quotations
+</button>
   </div>
 )}
 
@@ -6717,6 +6727,10 @@ ${data.get("eventDetails")}
   <p className="product-count">
     Showing {groupedProducts.length} products
   </p>
+)}
+{/* The Snack Merchant - Quotations Management */}
+{isAdmin && adminView === "quotations" && (
+  <Quotations apiBaseUrl={API_BASE_URL} />
 )}
    {isAdmin && adminView === "orders" && (
   <section className="orders-admin-panel" id="orders-dashboard">
@@ -7666,10 +7680,11 @@ if (
     )}
   </section>
 )}
-      <main
-  id="products"
-  className={isAdmin ? "products admin-products-grid" : "products"}
->
+            {(!isAdmin || adminView === "products") && (
+        <main
+          id="products"
+          className={isAdmin ? "products admin-products-grid" : "products"}
+        >
         {groupedProducts.map((product) => (
           <div
             className={`card ${isAdmin ? "admin-product-card" : ""}`}
@@ -7978,10 +7993,11 @@ if (
           </div>
         ))}
       </main>
-
+            )}
       
 
-      <section id="cart" className="cart">
+      {(!isAdmin || adminView === "products") && (
+<section id="cart" className="cart">
         <h2>Your Cart</h2>
         {cart.length > 0 && (
   <button
@@ -8063,8 +8079,11 @@ if (
           </>
         )}
       </section>
+)}
       
-    <nav className="floating-side-nav">
+    {(!isAdmin || adminView === "products") && (
+<>
+<nav className="floating-side-nav">
   <a href="#products">
     <span className="nav-icon">🌰</span>
     <span>Products</span>
@@ -8257,8 +8276,10 @@ if (
     rel="noopener noreferrer"
   >
     www.thesnackmerchant.co.za
-  </a>
+    </a>
 </div>
+</>
+)}
 
 <footer>
   <p>The Snack Merchant</p>
