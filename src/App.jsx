@@ -3230,35 +3230,35 @@ const supplierWholesalePrices = {
 
 const CUSTOMER_PRODUCT_OPTIONS = {
   CNL02: {
-    label: "Choose Form",
+    label: "Choose Form(s)",
     options: ["Flakes", "Ground", "Slivered"],
   },
   CNL03: {
-    label: "Choose Form",
+    label: "Choose Form(s)",
     options: ["Sprinkles", "Nibs"],
   },
   CNL08: {
-    label: "Choose Flavour",
+    label: "Choose Flavour(s)",
     options: ["Raw", "Salted", "Peri-Peri"],
   },
   CNL24: {
-    label: "Choose Flavour",
+    label: "Choose Flavour(s)",
     options: ["Raw", "Salted", "Peri-Peri"],
   },
   CNL25: {
-    label: "Choose Flavour",
+    label: "Choose Flavour(s)",
     options: ["BBQ", "Tomato Chilli"],
   },
   CNL26: {
-    label: "Choose Flavour",
+    label: "Choose Flavour(s)",
     options: ["Salted", "Peri-Peri"],
   },
   CNL116: {
-    label: "Choose Flavour",
+    label: "Choose Flavour(s)",
     options: ["Plain", "Spring Onion"],
   },
   CNL117: {
-    label: "Choose Flavour",
+    label: "Choose Flavour(s)",
     options: ["Plain", "Hot"],
   },
 };
@@ -3403,17 +3403,9 @@ const cartProduct = {
   ...product,
   name: displayName,
 };
-      const existing = cart.find((item) => item.id === product.id);
-
-  if (existing) {
-    setCart(
-      cart.map((item) =>
-  item.id === cartProduct.id ? { ...item, qty: item.qty + 1 } : item
-)
-    );
-  } else {
-    setCart([...cart, { ...cartProduct, qty: 1 }]);
-  }
+    setCart(current => current.some(item => item.id === cartProduct.id)
+      ? current.map(item => item.id === cartProduct.id ? { ...item, qty: item.qty + 1 } : item)
+      : [...current, { ...cartProduct, qty: 1 }]);
 
     const availableOnOrder =
     !product.isNovemberSpecial &&
@@ -7858,15 +7850,18 @@ if (
           {CUSTOMER_PRODUCT_OPTIONS[product.code].label}
         </label>
 
-        <div className="product-option-radios" role="radiogroup" aria-label={CUSTOMER_PRODUCT_OPTIONS[product.code].label}>
+        <div className="product-option-radios" role="group" aria-label={CUSTOMER_PRODUCT_OPTIONS[product.code].label}>
           {CUSTOMER_PRODUCT_OPTIONS[product.code].options.map((option) => (
             <label className="product-option-radio" key={option}>
               <input
-                type="radio"
+                type="checkbox"
                 name={`product-option-${product.code}`}
                 value={option}
-                checked={(selectedProductOptions[product.code] || CUSTOMER_PRODUCT_OPTIONS[product.code].options[0]) === option}
-                onChange={() => setSelectedProductOptions((current) => ({ ...current, [product.code]: option }))}
+                checked={(selectedProductOptions[product.code] ?? [CUSTOMER_PRODUCT_OPTIONS[product.code].options[0]]).includes(option)}
+                onChange={() => setSelectedProductOptions(current => {
+                  const choices = current[product.code] ?? [CUSTOMER_PRODUCT_OPTIONS[product.code].options[0]];
+                  return { ...current, [product.code]: choices.includes(option) ? choices.filter(value => value !== option) : [...choices, option] };
+                })}
               />
               <span>{option}</span>
             </label>
@@ -7875,119 +7870,35 @@ if (
       </div>
     )}
 
-    {product.variants
-  .filter((variant) => {
-    const options = CUSTOMER_PRODUCT_OPTIONS[product.code];
-
-    if (!options) return true;
-
-    const selectedOption =
-      selectedProductOptions[product.code] || options.options[0];
-
-    return variant.option === selectedOption;
-  })
-  .map((variant) => {
-                  const variantPrice = calculateSellingPrice(
-                    productPricing[getPricingKey(variant.code, variant.size)] ??
-                      supplierWholesalePrices[
-                        getPricingKey(variant.code, variant.size)
-                      ] ??
-                      variant.wholesalePrice
-                  );
-                  const selectedOption =
-                    selectedProductOptions[product.code] ||
-                    CUSTOMER_PRODUCT_OPTIONS[product.code]?.options[0] ||
-                    null;
-
-                  const catalogueSpecial = getCatalogueSpecial(
-                    product.code,
-                    selectedOption,
-                    variant.size
-                  );
-                  return (
-                    <button
-                      type="button"
-                      key={variant.id}
-                      className="variant-row"
-                      onClick={() => {
-  const selectedOption =
-  selectedProductOptions[product.code] ||
-  CUSTOMER_PRODUCT_OPTIONS[product.code]?.options[0] ||
-  null;
-
-  const chosenVariant = product.variants.find(
-    (item) =>
-      item.size === variant.size &&
-      (item.option || null) ===
-        (CUSTOMER_PRODUCT_OPTIONS[product.code]
-          ? selectedOption || null
-          : null)
-  );
-
-          if (catalogueSpecial) {
-      if (!chosenVariant) {
-        setCartToast("Please select a flavour or form first.");
-        return;
-      }
-
-      const specialCartItem = {
-  ...chosenVariant,
-  id: `clearance-${catalogueSpecial.id}`,
-        name: catalogueSpecial.product_name || chosenVariant.name,
-        size: catalogueSpecial.pack_size || chosenVariant.size,
-        price: Number(catalogueSpecial.promotional_price),
-        originalPrice: Number(catalogueSpecial.retail_price),
-        clearanceProductId: Number(catalogueSpecial.id),
-        stock_variant_id: catalogueSpecial.stock_variant_id,
-        promotionCode: "NOV2026-30",
-        isNovemberSpecial: true,
-      };
-
-      addToCart(specialCartItem);
-      return;
-    }
-
-    if (chosenVariant) {
-      addToCart(chosenVariant);
-    } else {
-      setCartToast("Please select a flavour or form first.");
-    }
-}}
-                    >
-                                            <span>{variant.size}</span>
-
-                      {catalogueSpecial ? (
-                        <span style={{ textAlign: "right" }}>
-                          <span
-                            style={{
-                              textDecoration: "line-through",
-                              opacity: 0.65,
-                              marginRight: 8,
-                            }}
-                          >
-                            R{variantPrice}
-                          </span>
-
-                          <strong>
-                            R{Number(catalogueSpecial.promotional_price).toFixed(2)}
-                          </strong>
-
-                          <span
-                            style={{
-                              display: "block",
-                              fontSize: 11,
-                              fontWeight: 700,
-                            }}
-                          >
-                            30% OFF · November Special
-                          </span>
-                        </span>
-                      ) : (
-                        <strong>R{variantPrice}</strong>
-                      )}
-                    </button>
-                  );
-                })}
+    {product.variants.filter((variant, index, all) => all.findIndex(item => item.size === variant.size) === index).map(variant => {
+      const config = CUSTOMER_PRODUCT_OPTIONS[product.code];
+      const choices = config ? (selectedProductOptions[product.code] ?? [config.options[0]]) : [null];
+      const chosen = choices.map(option => {
+        const item = product.variants.find(candidate => candidate.size === variant.size && (candidate.option || null) === option);
+        if (!item) return null;
+        const special = getCatalogueSpecial(product.code, option, item.size);
+        return { item, special, option, price: special ? Number(special.promotional_price) : item.price };
+      });
+      const valid = choices.length > 0 && chosen.every(entry => entry !== null);
+      return (
+        <button type="button" key={variant.id} className="variant-row" disabled={!valid}
+          onClick={() => {
+            if (!valid) return;
+            chosen.forEach(({item, special}) => {
+              addToCart(special ? { ...item, id: `clearance-${special.id}`, name: special.product_name || item.name,
+                size: special.pack_size || item.size, price: Number(special.promotional_price), originalPrice: Number(special.retail_price),
+                clearanceProductId: Number(special.id), stock_variant_id: special.stock_variant_id,
+                promotionCode: "NOV2026-30", isNovemberSpecial: true } : item);
+            });
+            if (chosen.length > 1) setCartToast(`${chosen.length} packs added to cart${chosen.some(({item,special}) => !special && item.stockStatus === "Available on Order") ? ". Some flavours available on order — estimated lead time 2–3 working days." : ""}`);
+          }}>
+          <span>{variant.size}</span>
+          <span style={{textAlign:"right"}}>
+            {valid ? chosen.length > 1 ? <><strong>R{chosen.reduce((sum, entry) => sum + Number(entry.price), 0).toFixed(2)}</strong><small style={{display:"block"}}>{chosen.length} packs total</small>{chosen.map(entry => <small key={entry.option} style={{display:"block"}}>{entry.option}: R{Number(entry.price).toFixed(2)}{entry.special ? " · November Special" : ""}{entry.item.stockStatus === "Available on Order" && !entry.special ? " · Available on Order" : ""}</small>)}</> : <>{chosen[0].special && <span style={{textDecoration:"line-through",opacity:0.65,marginRight:8}}>R{chosen[0].item.price}</span>}<strong>R{chosen[0].price}</strong>{chosen[0].special && <small style={{display:"block"}}>30% OFF · November Special</small>}</> : <small>{choices.length ? "Selection unavailable for this size" : "Select flavour(s)"}</small>}
+          </span>
+        </button>
+      );
+    })}
               </div>
             )}
           </div>
