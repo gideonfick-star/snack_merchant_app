@@ -1,0 +1,5459 @@
+{
+  "categories": [
+    "All",
+    "Peanuts",
+    "Cashews",
+    "Almonds",
+    "Macadamias",
+    "Pistachios",
+    "Pecans",
+    "Walnuts",
+    "Hazelnuts",
+    "Brazil Nuts",
+    "Mixed Nuts",
+    "Dried Fruit",
+    "Diced Fruit",
+    "Seeds",
+    "Honey",
+    "Health Pantry",
+    "Savoury Snacks"
+  ],
+  "products": [
+    {
+      "code": "CNL01",
+      "name": "Almonds Raw NPS",
+      "category": "Almonds",
+      "desc": "Natural raw almonds perfect for healthy snacking and baking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL01-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 285,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL01-500g",
+          "option": null,
+          "size": "500g",
+          "price": 145,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL01-250g",
+          "option": null,
+          "size": "250g",
+          "price": 80,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL01-100g",
+          "option": null,
+          "size": "100g",
+          "price": 35,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL01-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778937606251-Almond_Raw.png"
+    },
+    {
+      "code": "CNL02",
+      "name": "Almond Flakes / Ground / Slivered",
+      "category": "Almonds",
+      "desc": "Ideal for baking, desserts, cereals and toppings.",
+      "optionLabel": "Choose Form(s)",
+      "variants": [
+        {
+          "id": "CNL02-flakes-1kg",
+          "option": "Flakes",
+          "size": "1kg",
+          "price": 420,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL02-flakes-500g",
+          "option": "Flakes",
+          "size": "500g",
+          "price": 210,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL02-flakes-250g",
+          "option": "Flakes",
+          "size": "250g",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL02-flakes-100g",
+          "option": "Flakes",
+          "size": "100g",
+          "price": 50,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL02-flakes-50g",
+          "option": "Flakes",
+          "size": "50g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL02-ground-1kg",
+          "option": "Ground",
+          "size": "1kg",
+          "price": 420,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL02-ground-500g",
+          "option": "Ground",
+          "size": "500g",
+          "price": 210,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL02-ground-250g",
+          "option": "Ground",
+          "size": "250g",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL02-ground-100g",
+          "option": "Ground",
+          "size": "100g",
+          "price": 50,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL02-ground-50g",
+          "option": "Ground",
+          "size": "50g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL02-slivered-1kg",
+          "option": "Slivered",
+          "size": "1kg",
+          "price": 420,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL02-slivered-500g",
+          "option": "Slivered",
+          "size": "500g",
+          "price": 210,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL02-slivered-250g",
+          "option": "Slivered",
+          "size": "250g",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL02-slivered-100g",
+          "option": "Slivered",
+          "size": "100g",
+          "price": 50,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL02-slivered-50g",
+          "option": "Slivered",
+          "size": "50g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778937695741-Almond_Flakes.png"
+    },
+    {
+      "code": "CNL03",
+      "name": "Almond Sprinkles / Nibs",
+      "category": "Almonds",
+      "desc": "Crunchy almond pieces perfect for desserts and baking.",
+      "optionLabel": "Choose Form(s)",
+      "variants": [
+        {
+          "id": "CNL03-sprinkles-1kg",
+          "option": "Sprinkles",
+          "size": "1kg",
+          "price": 420,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL03-sprinkles-500g",
+          "option": "Sprinkles",
+          "size": "500g",
+          "price": 210,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL03-sprinkles-250g",
+          "option": "Sprinkles",
+          "size": "250g",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL03-sprinkles-100g",
+          "option": "Sprinkles",
+          "size": "100g",
+          "price": 50,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL03-sprinkles-50g",
+          "option": "Sprinkles",
+          "size": "50g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL03-nibs-1kg",
+          "option": "Nibs",
+          "size": "1kg",
+          "price": 420,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL03-nibs-500g",
+          "option": "Nibs",
+          "size": "500g",
+          "price": 210,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL03-nibs-250g",
+          "option": "Nibs",
+          "size": "250g",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL03-nibs-100g",
+          "option": "Nibs",
+          "size": "100g",
+          "price": 50,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL03-nibs-50g",
+          "option": "Nibs",
+          "size": "50g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778937711458-Almond_Sprinkles.png"
+    },
+    {
+      "code": "CNL04",
+      "name": "Almonds Coloured",
+      "category": "Almonds",
+      "desc": "Candy-coated almonds ideal for gifting and celebrations.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL04-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 420,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL04-500g",
+          "option": null,
+          "size": "500g",
+          "price": 210,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL04-250g",
+          "option": null,
+          "size": "250g",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL04-100g",
+          "option": null,
+          "size": "100g",
+          "price": 50,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL04-50g",
+          "option": null,
+          "size": "50g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778937871962-Almond_Coloured.png"
+    },
+    {
+      "code": "CNL05",
+      "name": "Almonds Roasted Salted",
+      "category": "Almonds",
+      "desc": "Classic roasted salted almonds with rich nutty flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL05-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 280,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL05-500g",
+          "option": null,
+          "size": "500g",
+          "price": 140,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL05-250g",
+          "option": null,
+          "size": "250g",
+          "price": 75,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL05-100g",
+          "option": null,
+          "size": "100g",
+          "price": 35,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL05-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938035646-Almonds_roasted_salted.png"
+    },
+    {
+      "code": "CNL06",
+      "name": "Brazil Nuts Pieces",
+      "category": "Brazil Nuts",
+      "desc": "Premium Brazil nut pieces rich in flavour and nutrients.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL06-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 470,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL06-500g",
+          "option": null,
+          "size": "500g",
+          "price": 235,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL06-250g",
+          "option": null,
+          "size": "250g",
+          "price": 125,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL06-100g",
+          "option": null,
+          "size": "100g",
+          "price": 55,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL06-50g",
+          "option": null,
+          "size": "50g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938054600-Brazil_Nuts_Pieces.png"
+    },
+    {
+      "code": "CNL07",
+      "name": "Cashews Split Scorched",
+      "category": "Cashews",
+      "desc": "Crunchy roasted cashew pieces perfect for everyday snacking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL07-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 240,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL07-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL07-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL07-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL07-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938066222-Cashew_Split_Scorged.png"
+    },
+    {
+      "code": "CNL08",
+      "name": "Cashews Whole Raw / Salted / Peri-Peri",
+      "category": "Cashews",
+      "desc": "Premium whole cashews available in classic and flavoured options.",
+      "optionLabel": "Choose Flavour(s)",
+      "variants": [
+        {
+          "id": "CNL08-raw-1kg",
+          "option": "Raw",
+          "size": "1kg",
+          "price": 295,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL08-raw-500g",
+          "option": "Raw",
+          "size": "500g",
+          "price": 150,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL08-raw-250g",
+          "option": "Raw",
+          "size": "250g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL08-raw-100g",
+          "option": "Raw",
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL08-raw-50g",
+          "option": "Raw",
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL08-salted-1kg",
+          "option": "Salted",
+          "size": "1kg",
+          "price": 295,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL08-salted-500g",
+          "option": "Salted",
+          "size": "500g",
+          "price": 150,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL08-salted-250g",
+          "option": "Salted",
+          "size": "250g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL08-salted-100g",
+          "option": "Salted",
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL08-salted-50g",
+          "option": "Salted",
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL08-peri-peri-1kg",
+          "option": "Peri-Peri",
+          "size": "1kg",
+          "price": 295,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL08-peri-peri-500g",
+          "option": "Peri-Peri",
+          "size": "500g",
+          "price": 150,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL08-peri-peri-250g",
+          "option": "Peri-Peri",
+          "size": "250g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL08-peri-peri-100g",
+          "option": "Peri-Peri",
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL08-peri-peri-50g",
+          "option": "Peri-Peri",
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938085439-Cashew_Salted_Flavoured.png"
+    },
+    {
+      "code": "CNL09",
+      "name": "Cashews Zesty Lime & Sea Salt",
+      "category": "Cashews",
+      "desc": "Tangy lime and sea salt cashews with bold flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL09-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 295,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL09-500g",
+          "option": null,
+          "size": "500g",
+          "price": 150,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL09-250g",
+          "option": null,
+          "size": "250g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL09-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL09-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938095951-Cashew_Zesty_Lime.png"
+    },
+    {
+      "code": "CNL10",
+      "name": "Cashews BBQ",
+      "category": "Cashews",
+      "desc": "Smoky BBQ flavoured cashews perfect for entertaining.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL10-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 295,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL10-500g",
+          "option": null,
+          "size": "500g",
+          "price": 150,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL10-250g",
+          "option": null,
+          "size": "250g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL10-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL10-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938103721-Cashew_Whole_%28BBQ%29.png"
+    },
+    {
+      "code": "CNL11",
+      "name": "Cashews Cream Cheese & Chives",
+      "category": "Cashews",
+      "desc": "Creamy savoury cashews with rich herb flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL11-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 295,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL11-500g",
+          "option": null,
+          "size": "500g",
+          "price": 150,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL11-250g",
+          "option": null,
+          "size": "250g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL11-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL11-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938118507-Cashew_Cream_Cheese_and_Chives.png"
+    },
+    {
+      "code": "CNL12",
+      "name": "Giant Redskin Peanuts",
+      "category": "Peanuts",
+      "desc": "Traditional roasted redskin peanuts full of flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL12-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 100,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL12-500g",
+          "option": null,
+          "size": "500g",
+          "price": 50,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL12-250g",
+          "option": null,
+          "size": "250g",
+          "price": 35,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL12-100g",
+          "option": null,
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL12-50g",
+          "option": null,
+          "size": "50g",
+          "price": 10,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938137373-Peanuts_Red_Skin_1.png"
+    },
+    {
+      "code": "CNL13",
+      "name": "Hazelnuts Natural Skin",
+      "category": "Hazelnuts",
+      "desc": "Premium hazelnuts ideal for snacking and baking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL13-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 555,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL13-500g",
+          "option": null,
+          "size": "500g",
+          "price": 280,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL13-250g",
+          "option": null,
+          "size": "250g",
+          "price": 150,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL13-100g",
+          "option": null,
+          "size": "100g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL13-50g",
+          "option": null,
+          "size": "50g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938152839-Hazel_Nuts.png"
+    },
+    {
+      "code": "CNL14",
+      "name": "Hazelnuts Blanched",
+      "category": "Hazelnuts",
+      "desc": "Smooth blanched hazelnuts perfect for desserts and platters.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL14-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 765,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL14-500g",
+          "option": null,
+          "size": "500g",
+          "price": 385,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL14-250g",
+          "option": null,
+          "size": "250g",
+          "price": 195,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL14-100g",
+          "option": null,
+          "size": "100g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL14-50g",
+          "option": null,
+          "size": "50g",
+          "price": 50,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938166312-Hazelnut_1.png"
+    },
+    {
+      "code": "CNL15",
+      "name": "Health Fanatic",
+      "category": "Health Pantry",
+      "desc": "Healthy nut and fruit blend packed with flavour and nutrition.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL15-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 250,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL15-500g",
+          "option": null,
+          "size": "500g",
+          "price": 125,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL15-250g",
+          "option": null,
+          "size": "250g",
+          "price": 70,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL15-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL15-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938198414-Healthy_Fanatic_Mix.png"
+    },
+    {
+      "code": "CNL16",
+      "name": "Nutty Remix",
+      "category": "Mixed Nuts",
+      "desc": "Delicious mixed nut snack blend for everyday enjoyment.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL16-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 250,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL16-500g",
+          "option": null,
+          "size": "500g",
+          "price": 125,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL16-250g",
+          "option": null,
+          "size": "250g",
+          "price": 70,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL16-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL16-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938215131-Nutty_Remix.png"
+    },
+    {
+      "code": "CNL17",
+      "name": "Macadamia & Cranberry Mix",
+      "category": "Macadamias",
+      "desc": "Sweet and crunchy premium macadamia and cranberry blend.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL17-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 265,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL17-500g",
+          "option": null,
+          "size": "500g",
+          "price": 135,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL17-250g",
+          "option": null,
+          "size": "250g",
+          "price": 70,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL17-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL17-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938232553-Macadamia_Cranberry.png"
+    },
+    {
+      "code": "CNL18",
+      "name": "Macadamia Halves",
+      "category": "Macadamias",
+      "desc": "Premium buttery macadamia halves for healthy snacking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL18-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 280,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL18-500g",
+          "option": null,
+          "size": "500g",
+          "price": 140,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL18-250g",
+          "option": null,
+          "size": "250g",
+          "price": 75,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL18-100g",
+          "option": null,
+          "size": "100g",
+          "price": 35,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL18-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938252356-Logo.png"
+    },
+    {
+      "code": "CNL19",
+      "name": "Macadamia Pieces",
+      "category": "Macadamias",
+      "desc": "Crunchy macadamia pieces ideal for cereals and baking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL19-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 265,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL19-500g",
+          "option": null,
+          "size": "500g",
+          "price": 135,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL19-250g",
+          "option": null,
+          "size": "250g",
+          "price": 70,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL19-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL19-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938271661-Logo.png"
+    },
+    {
+      "code": "CNL20",
+      "name": "Macadamia Pieces Salted",
+      "category": "Macadamias",
+      "desc": "Salted macadamia pieces with rich buttery flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL20-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 325,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL20-500g",
+          "option": null,
+          "size": "500g",
+          "price": 165,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL20-250g",
+          "option": null,
+          "size": "250g",
+          "price": 90,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL20-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL20-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938329994-Logo.png"
+    },
+    {
+      "code": "CNL21",
+      "name": "Macadamia Whole Plain",
+      "category": "Macadamias",
+      "desc": "Whole premium macadamias perfect for gifting and platters.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL21-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 325,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL21-500g",
+          "option": null,
+          "size": "500g",
+          "price": 165,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL21-250g",
+          "option": null,
+          "size": "250g",
+          "price": 90,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL21-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL21-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938339756-Macadamia_Whole_Plain.png"
+    },
+    {
+      "code": "CNL22",
+      "name": "Mixed Nuts Raw",
+      "category": "Mixed Nuts",
+      "desc": "Healthy raw mixed nuts ideal for snacking and meal prep.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL22-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 310,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL22-500g",
+          "option": null,
+          "size": "500g",
+          "price": 155,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL22-250g",
+          "option": null,
+          "size": "250g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL22-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL22-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938355930-Mixed_Nuts.png"
+    },
+    {
+      "code": "CNL23",
+      "name": "Mixed Nuts Roasted Salted",
+      "category": "Mixed Nuts",
+      "desc": "Premium roasted mixed nuts with savoury crunch.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL23-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 320,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL23-500g",
+          "option": null,
+          "size": "500g",
+          "price": 160,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL23-250g",
+          "option": null,
+          "size": "250g",
+          "price": 90,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL23-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL23-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938367208-Mix_Salted.png"
+    },
+    {
+      "code": "CNL24",
+      "name": "Peanuts Blanched Raw / Salted / Peri-Peri",
+      "category": "Peanuts",
+      "desc": "Classic peanuts available raw, salted or spicy peri-peri.",
+      "optionLabel": "Choose Flavour(s)",
+      "variants": [
+        {
+          "id": "CNL24-raw-1kg",
+          "option": "Raw",
+          "size": "1kg",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL24-raw-500g",
+          "option": "Raw",
+          "size": "500g",
+          "price": 60,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL24-raw-250g",
+          "option": "Raw",
+          "size": "250g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL24-raw-100g",
+          "option": "Raw",
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL24-raw-50g",
+          "option": "Raw",
+          "size": "50g",
+          "price": 10,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL24-salted-1kg",
+          "option": "Salted",
+          "size": "1kg",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL24-salted-500g",
+          "option": "Salted",
+          "size": "500g",
+          "price": 60,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL24-salted-250g",
+          "option": "Salted",
+          "size": "250g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL24-salted-100g",
+          "option": "Salted",
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL24-salted-50g",
+          "option": "Salted",
+          "size": "50g",
+          "price": 10,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL24-peri-peri-1kg",
+          "option": "Peri-Peri",
+          "size": "1kg",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL24-peri-peri-500g",
+          "option": "Peri-Peri",
+          "size": "500g",
+          "price": 60,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL24-peri-peri-250g",
+          "option": "Peri-Peri",
+          "size": "250g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL24-peri-peri-100g",
+          "option": "Peri-Peri",
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL24-peri-peri-50g",
+          "option": "Peri-Peri",
+          "size": "50g",
+          "price": 10,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778938997561-Peanuts_Blanched_Salted.png"
+    },
+    {
+      "code": "CNL25",
+      "name": "Peanuts BBQ / Tomato Chilli",
+      "category": "Peanuts",
+      "desc": "Bold flavoured peanuts with smoky BBQ and chilli seasoning.",
+      "optionLabel": "Choose Flavour(s)",
+      "variants": [
+        {
+          "id": "CNL25-bbq-1kg",
+          "option": "BBQ",
+          "size": "1kg",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL25-bbq-500g",
+          "option": "BBQ",
+          "size": "500g",
+          "price": 60,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL25-bbq-250g",
+          "option": "BBQ",
+          "size": "250g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL25-bbq-100g",
+          "option": "BBQ",
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL25-bbq-50g",
+          "option": "BBQ",
+          "size": "50g",
+          "price": 10,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL25-tomato-chilli-1kg",
+          "option": "Tomato Chilli",
+          "size": "1kg",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL25-tomato-chilli-500g",
+          "option": "Tomato Chilli",
+          "size": "500g",
+          "price": 60,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL25-tomato-chilli-250g",
+          "option": "Tomato Chilli",
+          "size": "250g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL25-tomato-chilli-100g",
+          "option": "Tomato Chilli",
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL25-tomato-chilli-50g",
+          "option": "Tomato Chilli",
+          "size": "50g",
+          "price": 10,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778939026358-BBQ_Peanuts.png"
+    },
+    {
+      "code": "CNL26",
+      "name": "Peanuts Redskin Salted / Peri-Peri",
+      "category": "Peanuts",
+      "desc": "Traditional redskin peanuts with savoury or spicy flavour.",
+      "optionLabel": "Choose Flavour(s)",
+      "variants": [
+        {
+          "id": "CNL26-salted-1kg",
+          "option": "Salted",
+          "size": "1kg",
+          "price": 95,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL26-salted-500g",
+          "option": "Salted",
+          "size": "500g",
+          "price": 50,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL26-salted-250g",
+          "option": "Salted",
+          "size": "250g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL26-salted-100g",
+          "option": "Salted",
+          "size": "100g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL26-salted-50g",
+          "option": "Salted",
+          "size": "50g",
+          "price": 10,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL26-peri-peri-1kg",
+          "option": "Peri-Peri",
+          "size": "1kg",
+          "price": 95,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL26-peri-peri-500g",
+          "option": "Peri-Peri",
+          "size": "500g",
+          "price": 50,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL26-peri-peri-250g",
+          "option": "Peri-Peri",
+          "size": "250g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL26-peri-peri-100g",
+          "option": "Peri-Peri",
+          "size": "100g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL26-peri-peri-50g",
+          "option": "Peri-Peri",
+          "size": "50g",
+          "price": 10,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778939036816-Peanuts_Red_Skin_2.png"
+    },
+    {
+      "code": "CNL27",
+      "name": "Peanuts & Raisins Mix",
+      "category": "Peanuts",
+      "desc": "Sweet and savoury peanut and raisin combination.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL27-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL27-500g",
+          "option": null,
+          "size": "500g",
+          "price": 60,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL27-250g",
+          "option": null,
+          "size": "250g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL27-100g",
+          "option": null,
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL27-50g",
+          "option": null,
+          "size": "50g",
+          "price": 10,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778939054204-Peanuts_and_Raisins.png"
+    },
+    {
+      "code": "CNL28",
+      "name": "Pecan Halves",
+      "category": "Pecans",
+      "desc": "Rich buttery pecans perfect for baking and snacking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL28-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 280,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL28-500g",
+          "option": null,
+          "size": "500g",
+          "price": 140,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL28-250g",
+          "option": null,
+          "size": "250g",
+          "price": 75,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL28-100g",
+          "option": null,
+          "size": "100g",
+          "price": 35,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL28-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778939347491-Pecan_Halves.png"
+    },
+    {
+      "code": "CNL29",
+      "name": "Pecan Pieces A-Grade",
+      "category": "Pecans",
+      "desc": "Crunchy pecan pieces ideal for desserts and cereals.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL29-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 265,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL29-500g",
+          "option": null,
+          "size": "500g",
+          "price": 135,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL29-250g",
+          "option": null,
+          "size": "250g",
+          "price": 70,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL29-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL29-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778939336218-Pecan_Halves_1.png"
+    },
+    {
+      "code": "CNL30",
+      "name": "Pistachio Cleaned Kernels",
+      "category": "Pistachios",
+      "desc": "Premium pistachio kernels with rich nutty flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL30-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 765,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL30-500g",
+          "option": null,
+          "size": "500g",
+          "price": 385,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL30-250g",
+          "option": null,
+          "size": "250g",
+          "price": 195,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL30-100g",
+          "option": null,
+          "size": "100g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL30-50g",
+          "option": null,
+          "size": "50g",
+          "price": 50,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778939402875-Pestachio_Cleaned_Kernels.png"
+    },
+    {
+      "code": "CNL31",
+      "name": "Pistachio in Shell",
+      "category": "Pistachios",
+      "desc": "Classic pistachios in shell for premium snacking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL31-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 585,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL31-500g",
+          "option": null,
+          "size": "500g",
+          "price": 295,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL31-250g",
+          "option": null,
+          "size": "250g",
+          "price": 160,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL31-100g",
+          "option": null,
+          "size": "100g",
+          "price": 70,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL31-50g",
+          "option": null,
+          "size": "50g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778939999719-Pestachio_in_Shell.png"
+    },
+    {
+      "code": "CNL32",
+      "name": "Pistachio Slivered",
+      "category": "Pistachios",
+      "desc": "Slivered pistachios perfect for gourmet baking and platters.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL32-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 1465,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL32-500g",
+          "option": null,
+          "size": "500g",
+          "price": 770,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL32-250g",
+          "option": null,
+          "size": "250g",
+          "price": 440,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL32-100g",
+          "option": null,
+          "size": "100g",
+          "price": 155,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL32-50g",
+          "option": null,
+          "size": "50g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778940095827-pestachio_slivered.png"
+    },
+    {
+      "code": "CNL33",
+      "name": "Walnuts",
+      "category": "Walnuts",
+      "desc": "Nutritious walnuts ideal for healthy lifestyles and baking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL33-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 310,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL33-500g",
+          "option": null,
+          "size": "500g",
+          "price": 155,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL33-250g",
+          "option": null,
+          "size": "250g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL33-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL33-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778955902972-Walnut_1.png"
+    },
+    {
+      "code": "CNL34",
+      "name": "Caramelized Almonds",
+      "category": "Almonds",
+      "desc": "Crunchy caramel-coated almonds with sweet golden flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL34-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 340,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL34-500g",
+          "option": null,
+          "size": "500g",
+          "price": 170,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL34-250g",
+          "option": null,
+          "size": "250g",
+          "price": 90,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL34-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL34-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778956079384-Caramalized_Almonds.png"
+    },
+    {
+      "code": "CNL35",
+      "name": "Caramelized Cashews",
+      "category": "Cashews",
+      "desc": "Premium cashews coated in delicious caramel glaze.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL35-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 350,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL35-500g",
+          "option": null,
+          "size": "500g",
+          "price": 175,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL35-250g",
+          "option": null,
+          "size": "250g",
+          "price": 95,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL35-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL35-50g",
+          "option": null,
+          "size": "50g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778956174085-Caramelized_Cashew_Nuts.png"
+    },
+    {
+      "code": "CNL36",
+      "name": "Caramelized Sesame Seed Cashews",
+      "category": "Cashews",
+      "desc": "Sweet caramelized cashews finished with sesame crunch.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL36-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 300,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL36-500g",
+          "option": null,
+          "size": "500g",
+          "price": 150,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL36-250g",
+          "option": null,
+          "size": "250g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL36-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL36-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778956321486-Sesame_Cashew_1.png"
+    },
+    {
+      "code": "CNL37",
+      "name": "Caramelized Giant Peanuts",
+      "category": "Peanuts",
+      "desc": "Large crunchy peanuts coated in sweet caramel.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL37-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 125,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL37-500g",
+          "option": null,
+          "size": "500g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL37-250g",
+          "option": null,
+          "size": "250g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL37-100g",
+          "option": null,
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL37-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778956379210-Caramalized_Peanuts.png"
+    },
+    {
+      "code": "CNL38",
+      "name": "Caramelized Macadamia",
+      "category": "Macadamias",
+      "desc": "Luxury caramelized macadamias with buttery sweetness.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL38-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 380,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL38-500g",
+          "option": null,
+          "size": "500g",
+          "price": 190,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL38-250g",
+          "option": null,
+          "size": "250g",
+          "price": 100,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL38-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL38-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778956425963-Caramalized_Macadamia.png"
+    },
+    {
+      "code": "CNL39",
+      "name": "Caramelized Mixed Nuts",
+      "category": "Mixed Nuts",
+      "desc": "Mixed nut blend coated in rich caramel flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL39-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 280,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL39-500g",
+          "option": null,
+          "size": "500g",
+          "price": 140,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL39-250g",
+          "option": null,
+          "size": "250g",
+          "price": 75,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL39-100g",
+          "option": null,
+          "size": "100g",
+          "price": 35,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL39-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778956572031-Caramalized_Nuts.png"
+    },
+    {
+      "code": "CNL40",
+      "name": "Caramelized Pecans",
+      "category": "Pecans",
+      "desc": "Premium pecans coated in crunchy caramel glaze.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL40-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 395,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL40-500g",
+          "option": null,
+          "size": "500g",
+          "price": 200,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL40-250g",
+          "option": null,
+          "size": "250g",
+          "price": 100,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL40-100g",
+          "option": null,
+          "size": "100g",
+          "price": 45,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL40-50g",
+          "option": null,
+          "size": "50g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778956666900-Caramalized_Pecan_Nuts.png"
+    },
+    {
+      "code": "CNL41",
+      "name": "Caramelized Small Peanuts",
+      "category": "Peanuts",
+      "desc": "Sweet caramelized peanuts ideal for snacking and sharing.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL41-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 125,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL41-500g",
+          "option": null,
+          "size": "500g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL41-250g",
+          "option": null,
+          "size": "250g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL41-100g",
+          "option": null,
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL41-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778956859413-Caramalized_Yoghurt_1.png"
+    },
+    {
+      "code": "CNL42",
+      "name": "Salted Caramelized Cashews",
+      "category": "Cashews",
+      "desc": "Sweet and salty caramelized cashews with rich flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL42-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 350,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL42-500g",
+          "option": null,
+          "size": "500g",
+          "price": 175,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL42-250g",
+          "option": null,
+          "size": "250g",
+          "price": 95,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL42-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL42-50g",
+          "option": null,
+          "size": "50g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778957027763-Caramelized_Salted_Cashew.png"
+    },
+    {
+      "code": "CNL43",
+      "name": "Salted Caramelized Macadamia",
+      "category": "Macadamias",
+      "desc": "Premium salted caramel macadamias with buttery crunch.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL43-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 380,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL43-500g",
+          "option": null,
+          "size": "500g",
+          "price": 190,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL43-250g",
+          "option": null,
+          "size": "250g",
+          "price": 100,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL43-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL43-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778957170464-Caramalized_Salty.png"
+    },
+    {
+      "code": "CNL44",
+      "name": "Salted Caramelized Mixed Nuts No Peanuts",
+      "category": "Peanuts",
+      "desc": "Luxury mixed nuts with sweet salted caramel coating.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL44-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 365,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL44-500g",
+          "option": null,
+          "size": "500g",
+          "price": 185,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL44-250g",
+          "option": null,
+          "size": "250g",
+          "price": 100,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL44-100g",
+          "option": null,
+          "size": "100g",
+          "price": 45,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL44-50g",
+          "option": null,
+          "size": "50g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778957271211-Caramalized_Nuts_1_.png"
+    },
+    {
+      "code": "CNL45",
+      "name": "Salted Caramelized Peanuts",
+      "category": "Peanuts",
+      "desc": "Classic salted caramel peanuts for sweet snacking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL45-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 125,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL45-500g",
+          "option": null,
+          "size": "500g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL45-250g",
+          "option": null,
+          "size": "250g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL45-100g",
+          "option": null,
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL45-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778957374294-Caramalized_Nuts_3.png"
+    },
+    {
+      "code": "CNL46",
+      "name": "Honey Roasted Almonds",
+      "category": "Almonds",
+      "desc": "Crunchy almonds coated in golden honey flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL46-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 340,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL46-500g",
+          "option": null,
+          "size": "500g",
+          "price": 170,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL46-250g",
+          "option": null,
+          "size": "250g",
+          "price": 90,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL46-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL46-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778957730912-Honey_Roasted_Almonds.png"
+    },
+    {
+      "code": "CNL47",
+      "name": "Honey Roasted Cashews",
+      "category": "Cashews",
+      "desc": "Sweet honey roasted cashews perfect for gifting and treats.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL47-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 350,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL47-500g",
+          "option": null,
+          "size": "500g",
+          "price": 175,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL47-250g",
+          "option": null,
+          "size": "250g",
+          "price": 95,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL47-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL47-50g",
+          "option": null,
+          "size": "50g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778957973507-Honey_Roasted_1.png"
+    },
+    {
+      "code": "CNL48",
+      "name": "Honey Roasted Mixed Nuts No Peanuts",
+      "category": "Peanuts",
+      "desc": "Premium mixed nuts with sweet honey roasted finish.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL48-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 365,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL48-500g",
+          "option": null,
+          "size": "500g",
+          "price": 185,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL48-250g",
+          "option": null,
+          "size": "250g",
+          "price": 100,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL48-100g",
+          "option": null,
+          "size": "100g",
+          "price": 45,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL48-50g",
+          "option": null,
+          "size": "50g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778957984552-Logo.png"
+    },
+    {
+      "code": "CNL49",
+      "name": "Honey Roasted Peanuts",
+      "category": "Peanuts",
+      "desc": "Classic honey roasted peanuts with sweet crunchy coating.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL49-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 140,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL49-500g",
+          "option": null,
+          "size": "500g",
+          "price": 70,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL49-250g",
+          "option": null,
+          "size": "250g",
+          "price": 45,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL49-100g",
+          "option": null,
+          "size": "100g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL49-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778957998494-Honey_Roasted_Peanuts.png"
+    },
+    {
+      "code": "CNL50",
+      "name": "Honey Roasted Banana Chips",
+      "category": "Dried Fruit",
+      "desc": "Sweet crunchy banana chips with honey flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL50-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 200,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL50-500g",
+          "option": null,
+          "size": "500g",
+          "price": 100,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL50-250g",
+          "option": null,
+          "size": "250g",
+          "price": 60,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL50-100g",
+          "option": null,
+          "size": "100g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL50-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778958306209-Honey_roasted_banana_chips_1.png"
+    },
+    {
+      "code": "CNL51",
+      "name": "Yoghurt Cashews",
+      "category": "Cashews",
+      "desc": "Creamy yoghurt-coated cashews with sweet indulgent flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL51-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 300,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL51-500g",
+          "option": null,
+          "size": "500g",
+          "price": 150,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL51-250g",
+          "option": null,
+          "size": "250g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL51-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL51-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778958047503-Caramalized_Yoghurt_Nuts.png"
+    },
+    {
+      "code": "CNL52",
+      "name": "Yoghurt Lemon Cashews",
+      "category": "Cashews",
+      "desc": "Tangy lemon yoghurt cashews with refreshing sweetness.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL52-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 300,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL52-500g",
+          "option": null,
+          "size": "500g",
+          "price": 150,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL52-250g",
+          "option": null,
+          "size": "250g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL52-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL52-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778958099284-yoghurt_lemon_cashew.png"
+    },
+    {
+      "code": "CNL53",
+      "name": "Yoghurt Strawberry Cashews",
+      "category": "Cashews",
+      "desc": "Strawberry yoghurt cashews perfect for sweet snacking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL53-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 300,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL53-500g",
+          "option": null,
+          "size": "500g",
+          "price": 150,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL53-250g",
+          "option": null,
+          "size": "250g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL53-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL53-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778958152932-yoghurt_strawberry_cashew.png"
+    },
+    {
+      "code": "CNL54",
+      "name": "Apple Rings",
+      "category": "Dried Fruit",
+      "desc": "Sulphur-free Pink Lady apple rings for healthy snacking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL54-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 495,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL54-500g",
+          "option": null,
+          "size": "500g",
+          "price": 250,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL54-250g",
+          "option": null,
+          "size": "250g",
+          "price": 135,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL54-100g",
+          "option": null,
+          "size": "100g",
+          "price": 60,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL54-50g",
+          "option": null,
+          "size": "50g",
+          "price": 35,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778958192464-Apple_Rings.png"
+    },
+    {
+      "code": "CNL55",
+      "name": "Coconut Flakes",
+      "category": "Dried Fruit",
+      "desc": "Crunchy coconut flakes ideal for cereals, baking and smoothies.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL55-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 270,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL55-500g",
+          "option": null,
+          "size": "500g",
+          "price": 135,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL55-250g",
+          "option": null,
+          "size": "250g",
+          "price": 70,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL55-100g",
+          "option": null,
+          "size": "100g",
+          "price": 35,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL55-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778958387783-Coconut_Flakes.png"
+    },
+    {
+      "code": "CNL56",
+      "name": "Coconut Desiccated",
+      "category": "Dried Fruit",
+      "desc": "Fine desiccated coconut perfect for baking and desserts.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL56-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 200,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL56-500g",
+          "option": null,
+          "size": "500g",
+          "price": 100,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL56-250g",
+          "option": null,
+          "size": "250g",
+          "price": 60,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL56-100g",
+          "option": null,
+          "size": "100g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL56-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778958619242-coconut_desicrated.png"
+    },
+    {
+      "code": "CNL57",
+      "name": "Cranberries",
+      "category": "Dried Fruit",
+      "desc": "Sweet dried cranberries for snacking, salads and baking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL57-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 265,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL57-500g",
+          "option": null,
+          "size": "500g",
+          "price": 135,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL57-250g",
+          "option": null,
+          "size": "250g",
+          "price": 70,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL57-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL57-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1778959089972-cranberries.png"
+    },
+    {
+      "code": "CNL58",
+      "name": "Dried Fruit Mango Cheeks Imported",
+      "category": "Dried Fruit",
+      "desc": "Premium imported mango cheeks with tropical sweetness.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL58-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 510,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL58-500g",
+          "option": null,
+          "size": "500g",
+          "price": 255,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL58-250g",
+          "option": null,
+          "size": "250g",
+          "price": 140,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL58-100g",
+          "option": null,
+          "size": "100g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL58-50g",
+          "option": null,
+          "size": "50g",
+          "price": 35,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779009647187-Mango_Cheeks.png"
+    },
+    {
+      "code": "CNL59",
+      "name": "Dried Fruit Mango Chunks A-Grade",
+      "category": "Dried Fruit",
+      "desc": "Soft mango chunks ideal for sweet healthy snacking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL59-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 380,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL59-500g",
+          "option": null,
+          "size": "500g",
+          "price": 190,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL59-250g",
+          "option": null,
+          "size": "250g",
+          "price": 100,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL59-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL59-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779009701302-Mango_Chunks.png"
+    },
+    {
+      "code": "CNL60",
+      "name": "Dried Fruit Mango Strips A-Grade",
+      "category": "Dried Fruit",
+      "desc": "Premium mango strips packed with tropical flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL60-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 470,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL60-500g",
+          "option": null,
+          "size": "500g",
+          "price": 235,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL60-250g",
+          "option": null,
+          "size": "250g",
+          "price": 125,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL60-100g",
+          "option": null,
+          "size": "100g",
+          "price": 55,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL60-50g",
+          "option": null,
+          "size": "50g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779009838955-mango_strips.png"
+    },
+    {
+      "code": "CNL61",
+      "name": "Dried Fruit Mixed",
+      "category": "Dried Fruit",
+      "desc": "Classic mixed dried fruit blend including apples, peaches and apricots.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL61-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 220,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL61-500g",
+          "option": null,
+          "size": "500g",
+          "price": 110,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL61-250g",
+          "option": null,
+          "size": "250g",
+          "price": 60,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL61-100g",
+          "option": null,
+          "size": "100g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL61-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779009915606-Dried_fruit_mix.png"
+    },
+    {
+      "code": "CNL62",
+      "name": "Dried Fruit Peaches",
+      "category": "Dried Fruit",
+      "desc": "Naturally sweet dried peaches for healthy snacking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL62-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 240,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL62-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL62-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL62-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL62-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779010124466-Dried_Peaches.png"
+    },
+    {
+      "code": "CNL63",
+      "name": "Peeled Fruit Pear",
+      "category": "Dried Fruit",
+      "desc": "Soft dried pear pieces with natural sweetness.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL63-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 240,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL63-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL63-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL63-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL63-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779129673596-Peeled_Pear.png"
+    },
+    {
+      "code": "CNL64",
+      "name": "Dried Fruit Turkish Apricots",
+      "category": "Dried Fruit",
+      "desc": "Premium Turkish apricots for snacking and platters.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL64-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 350,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL64-500g",
+          "option": null,
+          "size": "500g",
+          "price": 175,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL64-250g",
+          "option": null,
+          "size": "250g",
+          "price": 95,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL64-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL64-50g",
+          "option": null,
+          "size": "50g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779129685963-Turkish_Apricots.png"
+    },
+    {
+      "code": "CNL65",
+      "name": "Dried Fruit Turkish Figs",
+      "category": "Dried Fruit",
+      "desc": "Sweet Turkish figs with rich chewy texture.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL65-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 320,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL65-500g",
+          "option": null,
+          "size": "500g",
+          "price": 160,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL65-250g",
+          "option": null,
+          "size": "250g",
+          "price": 90,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL65-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL65-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779129740855-Figs.png"
+    },
+    {
+      "code": "CNL66",
+      "name": "Fruit Flakes",
+      "category": "Dried Fruit",
+      "desc": "Colourful fruit flakes for cereals, baking and toppings.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL66-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 195,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL66-500g",
+          "option": null,
+          "size": "500g",
+          "price": 100,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL66-250g",
+          "option": null,
+          "size": "250g",
+          "price": 55,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL66-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL66-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779129792520-Fruit_Flakes.png"
+    },
+    {
+      "code": "CNL67",
+      "name": "Goji Berries",
+      "category": "Dried Fruit",
+      "desc": "Superfood goji berries packed with flavour and nutrition.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL67-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 520,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL67-500g",
+          "option": null,
+          "size": "500g",
+          "price": 260,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL67-250g",
+          "option": null,
+          "size": "250g",
+          "price": 140,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL67-100g",
+          "option": null,
+          "size": "100g",
+          "price": 70,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL67-50g",
+          "option": null,
+          "size": "50g",
+          "price": 45,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779129848987-Goji_Berries.png"
+    },
+    {
+      "code": "CNL68",
+      "name": "Luxurious Fruit Cake Mix",
+      "category": "Dried Fruit",
+      "desc": "Premium fruit cake mix for baking and festive treats.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL68-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 165,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL68-500g",
+          "option": null,
+          "size": "500g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL68-250g",
+          "option": null,
+          "size": "250g",
+          "price": 50,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL68-100g",
+          "option": null,
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL68-50g",
+          "option": null,
+          "size": "50g",
+          "price": 10,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779129934981-Fruit_Cake_Mix.png"
+    },
+    {
+      "code": "CNL69",
+      "name": "Mini Fruit Rolls",
+      "category": "Dried Fruit",
+      "desc": "Mini fruit rolls available in peach, berry, apricot, guava and mango flavours.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL69-25 Mix Pack",
+          "option": null,
+          "size": "25 Mix Pack",
+          "price": 235,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL69-5 Mix Pack",
+          "option": null,
+          "size": "5 Mix Pack",
+          "price": 50,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779130222575-mini_fruit_rolls.png"
+    },
+    {
+      "code": "CNL70",
+      "name": "Mixed Medley Dried Fruit Strips",
+      "category": "Dried Fruit",
+      "desc": "Mixed dried fruit strips with sweet tropical flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL70-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 210,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL70-500g",
+          "option": null,
+          "size": "500g",
+          "price": 105,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL70-250g",
+          "option": null,
+          "size": "250g",
+          "price": 60,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL70-100g",
+          "option": null,
+          "size": "100g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL70-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779130301358-Mixed_Dried_Fruit_Strips.png"
+    },
+    {
+      "code": "CNL71",
+      "name": "Mebos Lollies Plain",
+      "category": "Mixed Nuts",
+      "desc": "Traditional plain mebos lollies with tangy fruit flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL71-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 150,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL71-500g",
+          "option": null,
+          "size": "500g",
+          "price": 75,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL71-250g",
+          "option": null,
+          "size": "250g",
+          "price": 45,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL71-100g",
+          "option": null,
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL71-50g",
+          "option": null,
+          "size": "50g",
+          "price": 10,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779130396015-Mebos_Lollies.png"
+    },
+    {
+      "code": "CNL72",
+      "name": "Mebos Lollies Sugared",
+      "category": "Mixed Nuts",
+      "desc": "Sugared mebos lollies for nostalgic sweet snacking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL72-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 150,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL72-500g",
+          "option": null,
+          "size": "500g",
+          "price": 75,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL72-250g",
+          "option": null,
+          "size": "250g",
+          "price": 45,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL72-100g",
+          "option": null,
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL72-50g",
+          "option": null,
+          "size": "50g",
+          "price": 10,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779130455483-Mebos_Sugared_Lollies.png"
+    },
+    {
+      "code": "CNL73",
+      "name": "Pitted Dates",
+      "category": "Dried Fruit",
+      "desc": "Soft pitted dates for snacking, smoothies and baking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL73-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL73-500g",
+          "option": null,
+          "size": "500g",
+          "price": 45,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779130498348-Pitted_Dates.png"
+    },
+    {
+      "code": "CNL74",
+      "name": "Pitted Prunes",
+      "category": "Dried Fruit",
+      "desc": "Naturally sweet pitted prunes with chewy texture.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL74-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 240,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL74-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL74-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL74-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL74-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779130549495-PittedPrunes.png"
+    },
+    {
+      "code": "CNL75",
+      "name": "Seedless Raisins",
+      "category": "Dried Fruit",
+      "desc": "Classic seedless raisins for baking and everyday snacking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL75-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 170,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL75-500g",
+          "option": null,
+          "size": "500g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL75-250g",
+          "option": null,
+          "size": "250g",
+          "price": 50,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL75-100g",
+          "option": null,
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL75-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779130597518-Seedless_Raisins.png"
+    },
+    {
+      "code": "CNL76",
+      "name": "Sugared Fruit Cubes",
+      "category": "Diced Fruit",
+      "desc": "Colourful sugared fruit cubes for baking and treats.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL76-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 155,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL76-500g",
+          "option": null,
+          "size": "500g",
+          "price": 80,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL76-250g",
+          "option": null,
+          "size": "250g",
+          "price": 45,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL76-100g",
+          "option": null,
+          "size": "100g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL76-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779130650750-Sugar_Fruit_Cubes.png"
+    },
+    {
+      "code": "CNL77",
+      "name": "Sugared Fruit Lollies",
+      "category": "Dried Fruit",
+      "desc": "Sweet fruity lollies ideal for kids and party packs.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL77-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 155,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL77-500g",
+          "option": null,
+          "size": "500g",
+          "price": 80,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL77-250g",
+          "option": null,
+          "size": "250g",
+          "price": 45,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL77-100g",
+          "option": null,
+          "size": "100g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL77-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779130695867-Sugar_Fruit_Lollies.png"
+    },
+    {
+      "code": "CNL78",
+      "name": "Sultanas",
+      "category": "Dried Fruit",
+      "desc": "Sweet sultanas for cereals, baking and snacking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL78-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 170,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL78-500g",
+          "option": null,
+          "size": "500g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL78-250g",
+          "option": null,
+          "size": "250g",
+          "price": 50,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL78-100g",
+          "option": null,
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL78-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779130746455-Sultanas.png"
+    },
+    {
+      "code": "CNL79",
+      "name": "Tropical Mix",
+      "category": "Mixed Nuts",
+      "desc": "Tropical fruit mix with sweet exotic flavours.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL79-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 300,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL79-500g",
+          "option": null,
+          "size": "500g",
+          "price": 150,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL79-250g",
+          "option": null,
+          "size": "250g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL79-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL79-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779130847223-Tropical_Mix.png"
+    },
+    {
+      "code": "CNL80",
+      "name": "Diced Berry Mix",
+      "category": "Diced Fruit",
+      "desc": "Colourful berry fruit cubes for snacking, baking and toppings.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL80-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 235,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL80-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL80-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL80-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL80-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779130900892-Diced_BerrieMix.png"
+    },
+    {
+      "code": "CNL81",
+      "name": "Diced Blueberry",
+      "category": "Diced Fruit",
+      "desc": "Sweet blueberry fruit cubes packed with fruity flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL81-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 235,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL81-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL81-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL81-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL81-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779130950528-Diced_Blueberry.png"
+    },
+    {
+      "code": "CNL82",
+      "name": "Diced Citrus Mix",
+      "category": "Diced Fruit",
+      "desc": "Tangy citrus fruit cubes ideal for baking and desserts.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL82-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 235,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL82-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL82-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL82-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL82-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779130991973-Diced_Citrus_Mix.png"
+    },
+    {
+      "code": "CNL83",
+      "name": "Diced Fruit Mixed",
+      "category": "Diced Fruit",
+      "desc": "Mixed tropical diced fruit blend with kiwi, strawberry, papaya and pineapple.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL83-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 235,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL83-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL83-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL83-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL83-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131039151-Diced_Fruit_Mix.png"
+    },
+    {
+      "code": "CNL84",
+      "name": "Diced Gooseberry",
+      "category": "Diced Fruit",
+      "desc": "Sweet diced gooseberry pieces with vibrant fruity flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL84-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 235,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL84-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL84-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL84-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL84-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131083866-Diced_Gooseberry.png"
+    },
+    {
+      "code": "CNL85",
+      "name": "Diced Greenberry",
+      "category": "Diced Fruit",
+      "desc": "Colourful greenberry cubes perfect for baking and sweet treats.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL85-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 235,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL85-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL85-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL85-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL85-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131126855-Diced_Greenberry.png"
+    },
+    {
+      "code": "CNL86",
+      "name": "Diced Kiwi",
+      "category": "Diced Fruit",
+      "desc": "Sweet kiwi cubes ideal for baking, toppings and desserts.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL86-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 235,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL86-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL86-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL86-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL86-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131169676-Diced_Kiwi.png"
+    },
+    {
+      "code": "CNL87",
+      "name": "Diced Papaya",
+      "category": "Diced Fruit",
+      "desc": "Soft papaya cubes packed with tropical sweetness.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL87-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 235,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL87-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL87-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL87-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL87-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131208220-Diced_Papaya.png"
+    },
+    {
+      "code": "CNL88",
+      "name": "Diced Passion Fruit",
+      "category": "Diced Fruit",
+      "desc": "Tangy passion fruit cubes for desserts, baking and snacking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL88-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 235,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL88-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL88-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL88-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL88-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131256648-Diced_Passion_Fruit.png"
+    },
+    {
+      "code": "CNL89",
+      "name": "Diced Pineapple",
+      "category": "Diced Fruit",
+      "desc": "Sweet pineapple cubes with juicy tropical flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL89-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 235,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL89-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL89-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL89-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL89-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131301111-Diced_Pineapple.png"
+    },
+    {
+      "code": "CNL90",
+      "name": "Diced Strawberry",
+      "category": "Diced Fruit",
+      "desc": "Sweet strawberry fruit cubes for baking, desserts and treats.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL90-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 235,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL90-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL90-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL90-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL90-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131339297-Diced_Strawberry.png"
+    },
+    {
+      "code": "CNL91",
+      "name": "Chia Seeds",
+      "category": "Seeds",
+      "desc": "Nutrient-rich chia seeds for smoothies, breakfast bowls and baking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL91-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 255,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL91-500g",
+          "option": null,
+          "size": "500g",
+          "price": 130,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL91-250g",
+          "option": null,
+          "size": "250g",
+          "price": 70,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL91-100g",
+          "option": null,
+          "size": "100g",
+          "price": 35,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL91-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131421750-Chia_Seeds.png"
+    },
+    {
+      "code": "CNL92",
+      "name": "Flax Seeds",
+      "category": "Seeds",
+      "desc": "Healthy flax seeds ideal for cereals, smoothies and baking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL92-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL92-500g",
+          "option": null,
+          "size": "500g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL92-250g",
+          "option": null,
+          "size": "250g",
+          "price": 35,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL92-100g",
+          "option": null,
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL92-50g",
+          "option": null,
+          "size": "50g",
+          "price": 10,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131463173-Flax_Seed.png"
+    },
+    {
+      "code": "CNL93",
+      "name": "Mixed Seeds",
+      "category": "Seeds",
+      "desc": "Mixed chia, sesame, pumpkin and sunflower seeds for everyday wellness.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL93-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 190,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL93-500g",
+          "option": null,
+          "size": "500g",
+          "price": 95,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL93-250g",
+          "option": null,
+          "size": "250g",
+          "price": 55,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL93-100g",
+          "option": null,
+          "size": "100g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL93-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131574592-Mixed_Seeds.png"
+    },
+    {
+      "code": "CNL94",
+      "name": "Pumpkin Seeds",
+      "category": "Seeds",
+      "desc": "Crunchy pumpkin seeds packed with flavour and nutrients.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL94-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 270,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL94-500g",
+          "option": null,
+          "size": "500g",
+          "price": 135,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL94-250g",
+          "option": null,
+          "size": "250g",
+          "price": 70,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL94-100g",
+          "option": null,
+          "size": "100g",
+          "price": 35,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL94-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131624306-Pumpkin_Seeds.png"
+    },
+    {
+      "code": "CNL95",
+      "name": "Rolled Oats",
+      "category": "Health Pantry",
+      "desc": "Classic rolled oats for breakfast, baking and healthy meals.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL95-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 105,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL95-500g",
+          "option": null,
+          "size": "500g",
+          "price": 60,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131668466-Rolled_Oats.png"
+    },
+    {
+      "code": "CNL96",
+      "name": "Sesame Seeds",
+      "category": "Seeds",
+      "desc": "Sesame seeds for baking, cooking, toppings and salads.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL96-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 180,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL96-500g",
+          "option": null,
+          "size": "500g",
+          "price": 90,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL96-250g",
+          "option": null,
+          "size": "250g",
+          "price": 50,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL96-100g",
+          "option": null,
+          "size": "100g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL96-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131782771-Sesame_Seeds_1.png"
+    },
+    {
+      "code": "CNL97",
+      "name": "Sesame Seeds Coloured",
+      "category": "Seeds",
+      "desc": "Colourful sesame seeds for baking, decorating and gourmet dishes.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL97-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 220,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL97-500g",
+          "option": null,
+          "size": "500g",
+          "price": 110,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL97-250g",
+          "option": null,
+          "size": "250g",
+          "price": 60,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL97-100g",
+          "option": null,
+          "size": "100g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL97-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131751893-Sesame_Seeds.png"
+    },
+    {
+      "code": "CNL98",
+      "name": "Sunflower Seeds",
+      "category": "Seeds",
+      "desc": "Healthy sunflower seeds ideal for salads, baking and snacking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL98-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 120,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL98-500g",
+          "option": null,
+          "size": "500g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL98-250g",
+          "option": null,
+          "size": "250g",
+          "price": 35,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL98-100g",
+          "option": null,
+          "size": "100g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL98-50g",
+          "option": null,
+          "size": "50g",
+          "price": 10,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131832820-Sunflower_Seeds.png"
+    },
+    {
+      "code": "CNL99",
+      "name": "Chocolate Biscuits",
+      "category": "Mixed Nuts",
+      "desc": "Crunchy chocolate-coated biscuit bites for sweet snacking.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL99-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 225,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL99-500g",
+          "option": null,
+          "size": "500g",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL99-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL99-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL99-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131881009-Chocolate_Buscuits.png"
+    },
+    {
+      "code": "CNL100",
+      "name": "Chocolate Peanuts",
+      "category": "Peanuts",
+      "desc": "Crunchy peanuts coated in smooth chocolate.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL100-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 225,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL100-500g",
+          "option": null,
+          "size": "500g",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL100-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL100-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL100-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131939984-Chocolate_Peanuts_1.png"
+    },
+    {
+      "code": "CNL101",
+      "name": "Chocolate Raisins",
+      "category": "Dried Fruit",
+      "desc": "Juicy raisins coated in creamy chocolate goodness.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL101-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 225,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL101-500g",
+          "option": null,
+          "size": "500g",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL101-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL101-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL101-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779131991518-Chocolate_Raisins_1.png"
+    },
+    {
+      "code": "CNL102",
+      "name": "Chocolate Cashews",
+      "category": "Cashews",
+      "desc": "Premium chocolate-coated cashews with rich indulgent flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL102-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 300,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL102-500g",
+          "option": null,
+          "size": "500g",
+          "price": 150,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL102-250g",
+          "option": null,
+          "size": "250g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL102-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL102-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779132475565-Chocolate_Cashews.png"
+    },
+    {
+      "code": "CNL103",
+      "name": "Giant Astros",
+      "category": "Mixed Nuts",
+      "desc": "Colourful chocolate candy treats for parties, kids and sharing.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL103-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 225,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL103-500g",
+          "option": null,
+          "size": "500g",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL103-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL103-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL103-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779132765376-Giant_Astros.png"
+    },
+    {
+      "code": "CNL104",
+      "name": "Giant Speckled Eggs",
+      "category": "Mixed Nuts",
+      "desc": "Candy-coated chocolate eggs ideal for gifting and sharing.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL104-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 225,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL104-500g",
+          "option": null,
+          "size": "500g",
+          "price": 115,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL104-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL104-100g",
+          "option": null,
+          "size": "100g",
+          "price": 30,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL104-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779132807552-Speckled_Eggs.png"
+    },
+    {
+      "code": "CNL105",
+      "name": "Chocolate Macadamia",
+      "category": "Macadamias",
+      "desc": "Luxury chocolate-covered macadamias with buttery crunch.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL105-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 370,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL105-500g",
+          "option": null,
+          "size": "500g",
+          "price": 185,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL105-250g",
+          "option": null,
+          "size": "250g",
+          "price": 100,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL105-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL105-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779132870711-Choclate_Macadamia.png"
+    },
+    {
+      "code": "CNL106",
+      "name": "Cocoa Dusted Almonds",
+      "category": "Almonds",
+      "desc": "Cocoa-dusted almonds with rich gourmet chocolate flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL106-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 370,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL106-500g",
+          "option": null,
+          "size": "500g",
+          "price": 185,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL106-250g",
+          "option": null,
+          "size": "250g",
+          "price": 100,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL106-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL106-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779133012749-Cacao_Dusted_Almonds.png"
+    },
+    {
+      "code": "CNL107",
+      "name": "Milkybar Almonds",
+      "category": "Almonds",
+      "desc": "Creamy white chocolate almonds for sweet indulgence.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL107-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 370,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL107-500g",
+          "option": null,
+          "size": "500g",
+          "price": 185,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL107-250g",
+          "option": null,
+          "size": "250g",
+          "price": 100,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL107-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL107-50g",
+          "option": null,
+          "size": "50g",
+          "price": 20,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779133065286-Milky_Bar_Almonds.png"
+    },
+    {
+      "code": "CNL108",
+      "name": "Pink and White Almonds",
+      "category": "Almonds",
+      "desc": "Classic candy-coated almonds for celebrations and gifting.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL108-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 330,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL108-500g",
+          "option": null,
+          "size": "500g",
+          "price": 165,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL108-250g",
+          "option": null,
+          "size": "250g",
+          "price": 85,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL108-100g",
+          "option": null,
+          "size": "100g",
+          "price": 40,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL108-50g",
+          "option": null,
+          "size": "50g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779133108620-Pink_and_White_Almonds.png"
+    },
+    {
+      "code": "CNL109",
+      "name": "Pink and White Peanuts",
+      "category": "Peanuts",
+      "desc": "Sweet candy-coated peanuts for parties, treats and sharing.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL109-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 155,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL109-500g",
+          "option": null,
+          "size": "500g",
+          "price": 80,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL109-250g",
+          "option": null,
+          "size": "250g",
+          "price": 45,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL109-100g",
+          "option": null,
+          "size": "100g",
+          "price": 25,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL109-50g",
+          "option": null,
+          "size": "50g",
+          "price": 15,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779133213080-Pink_and_White_Peanuts.png"
+    },
+    {
+      "code": "CNL110",
+      "name": "Pink and White Cachous",
+      "category": "Mixed Nuts",
+      "desc": "Traditional crunchy candy treats with nostalgic flavour.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL110-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 105,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL110-500g",
+          "option": null,
+          "size": "500g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779133274587-Pink_and_White_Cashous.png"
+    },
+    {
+      "code": "CNL111",
+      "name": "Squeeze Bottle Honey",
+      "category": "Honey",
+      "desc": "Pure local honey in an easy-to-use squeeze bottle.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL111-500g",
+          "option": null,
+          "size": "500g",
+          "price": 120,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779133360299-Squeeze_Bottle_Honey.png"
+    },
+    {
+      "code": "CNL112",
+      "name": "CrazyBee Local Honey Bucket",
+      "category": "Honey",
+      "desc": "Large family-size bucket of premium local honey.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL112-1.4kg",
+          "option": null,
+          "size": "1.4kg",
+          "price": 310,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779133487306-Crazy_Bee_Honey_Bucket.png"
+    },
+    {
+      "code": "CNL113",
+      "name": "CrazyBee Local Honey Glass Bottle",
+      "category": "Honey",
+      "desc": "Premium local honey in elegant glass packaging.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL113-500g",
+          "option": null,
+          "size": "500g",
+          "price": 135,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779133521581-Crazy_Bee_Honey_GlassBottle.png"
+    },
+    {
+      "code": "CNL115",
+      "name": "Chevro",
+      "category": "Savoury Snacks",
+      "desc": "Traditional savoury snack mix ideal for entertaining.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL115-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 280,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL115-500g",
+          "option": null,
+          "size": "500g",
+          "price": 140,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL115-300g",
+          "option": null,
+          "size": "300g",
+          "price": 90,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779134063166-Chevro.png"
+    },
+    {
+      "code": "CNL116",
+      "name": "Murku Plain / Spring Onion",
+      "category": "Savoury Snacks",
+      "desc": "Crunchy traditional savoury snack with authentic flavour.",
+      "optionLabel": "Choose Flavour(s)",
+      "variants": [
+        {
+          "id": "CNL116-plain-Pack",
+          "option": "Plain",
+          "size": "Pack",
+          "price": 50,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL116-spring-onion-Pack",
+          "option": "Spring Onion",
+          "size": "Pack",
+          "price": 50,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779134103628-Murku_Spring_Onion.png"
+    },
+    {
+      "code": "CNL117",
+      "name": "Sev and Nuts Plain / Hot",
+      "category": "Savoury Snacks",
+      "desc": "Classic savoury sev snack mix with crunchy nuts.",
+      "optionLabel": "Choose Flavour(s)",
+      "variants": [
+        {
+          "id": "CNL117-plain-Pack",
+          "option": "Plain",
+          "size": "Pack",
+          "price": 50,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL117-hot-Pack",
+          "option": "Hot",
+          "size": "Pack",
+          "price": 50,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779134151054-Sev_and_Nuts.png"
+    },
+    {
+      "code": "CNL118",
+      "name": "Sev Plain Without Nuts",
+      "category": "Savoury Snacks",
+      "desc": "Traditional crunchy sev snack perfect for sharing.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL118-Pack",
+          "option": null,
+          "size": "Pack",
+          "price": 50,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779134200693-Sev_Plain.png"
+    },
+    {
+      "code": "CNL119",
+      "name": "Soft Ghantia",
+      "category": "Savoury Snacks",
+      "desc": "Traditional soft savoury snack ideal for platters and tea time.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL119-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 250,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL119-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779134250196-Ghantia.png"
+    },
+    {
+      "code": "CNL120",
+      "name": "Sweet Sticks",
+      "category": "Savoury Snacks",
+      "desc": "Sweet crunchy snack sticks perfect for entertaining.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL120-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 250,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL120-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779134293160-Sweet_Sticks.png"
+    },
+    {
+      "code": "CNL121",
+      "name": "Fried Peas",
+      "category": "Savoury Snacks",
+      "desc": "Crunchy fried peas with savoury flavour and texture.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL121-1kg",
+          "option": null,
+          "size": "1kg",
+          "price": 250,
+          "stockStatus": "Preview only"
+        },
+        {
+          "id": "CNL121-250g",
+          "option": null,
+          "size": "250g",
+          "price": 65,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779134335615-Fried_Peas.png"
+    },
+    {
+      "code": "CNL122",
+      "name": "HealFuel Ready Mix Talbina",
+      "category": "Health Pantry",
+      "desc": "Healthy ready-mix barley breakfast packed with nutrition.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL122-Pack",
+          "option": null,
+          "size": "Pack",
+          "price": 95,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779134399552-Heal_Fuel_Mix.png"
+    },
+    {
+      "code": "CNL123",
+      "name": "Plain Talbina Barley Porridge",
+      "category": "Health Pantry",
+      "desc": "Traditional barley porridge mix for healthy breakfasts.",
+      "optionLabel": null,
+      "variants": [
+        {
+          "id": "CNL123-Pack",
+          "option": null,
+          "size": "Pack",
+          "price": 80,
+          "stockStatus": "Preview only"
+        }
+      ],
+      "image": "/preview-images/1779134499947-Barley_Porridge.png"
+    }
+  ],
+  "sourceCommit": "c42136d",
+  "pricingNotice": "Committed fallback prices, not current live prices. Stock not verified."
+}
