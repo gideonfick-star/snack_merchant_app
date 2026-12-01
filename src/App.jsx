@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import "./App.css";
@@ -7,6 +7,7 @@ import autoTable from "jspdf-autotable";
 import ReactGA from "react-ga4";
 import Quotations from "./Quotations";
 import CustomerShopping from "./CustomerShopping.jsx";
+import { BASKET_KEY, saveBasket, recoverCart, reconcileCart, deliveryQuote } from "./customer-checkout-model.mjs";
 
 
 const NOVEMBER_CAMPAIGN_ACTIVE = false;
@@ -2121,6 +2122,21 @@ useEffect(() => {
   const [activeStock, setActiveStock] = useState("All Stock");
   const [search, setSearch] = useState("");
     const [cart, setCart] = useState([]);
+  const basketKey = ISOLATED_INTEGRATION ? BASKET_KEY + '-fixture' : BASKET_KEY;
+  const basketTimestamp = useRef(0);
+  const hydratedBasket = useRef(false);
+  const [basketReady, setBasketReady] = useState(false);
+  const [pricingReady, setPricingReady] = useState(false);
+  const [basketNotice, setBasketNotice] = useState("");
+  const submissionLock = useRef(false);
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [pendingReference, setPendingReference] = useState(() => {
+    try { return ISOLATED_INTEGRATION ? "" : localStorage.getItem("tsm-pending-order-reference") || ""; } catch { return ""; }
+  });
+  const [checkoutBlocked, setCheckoutBlocked] = useState(() => {
+    if (ISOLATED_INTEGRATION) return "";
+    try { return localStorage.getItem("pendingPayfastOrderId") || localStorage.getItem("tsm-order-submission-uncertain") ? "A previous order may already have been saved. Please contact us on WhatsApp 068 759 7884 before placing another order or attempting payment again." : ""; } catch { return ""; }
+  });
   const [selectedProductOptions, setSelectedProductOptions] = useState({});
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedCategoryPage, setSelectedCategoryPage] = useState(null);
@@ -2151,7 +2167,7 @@ if (categoryFromPath) {
   name: "",
   phone: "",
   email: "",
-  orderType: "Collection",
+  orderType: "",
   address: "",
   notes: "",
 });
@@ -2518,6 +2534,7 @@ const loadProductPricing = async () => {
   try {
     const response = await axios.get(`${API_BASE_URL}/product-pricing`);
     setProductPricing(response.data || {});
+    setPricingReady(true);
   } catch (err) {
     console.error("Failed to load pricing:", err);
   }
@@ -2577,8 +2594,12 @@ useEffect(() => {
   });
 }, []);
 useEffect(() => {
+  if (ISOLATED_INTEGRATION) return;
   if (window.location.pathname === "/payment-success") {
     localStorage.removeItem("pendingPayfastOrderId");
+    localStorage.removeItem("tsm-pending-order-reference");
+    setPendingReference("");
+    setCheckoutBlocked("");
     setOrderSuccessType("payfast");
     setShowOrderSuccess(true);
     window.history.replaceState({}, "", "/");
@@ -2598,8 +2619,12 @@ useEffect(() => {
         orderStatus: "Cancelled",
       }),
     })
-      .then(() => {
+      .then((response) => {
+        if (!response.ok) throw new Error("Order cancellation was not confirmed");
         localStorage.removeItem("pendingPayfastOrderId");
+        localStorage.removeItem("tsm-pending-order-reference");
+        setPendingReference("");
+        setCheckoutBlocked("");
         loadOrders();
       })
       .catch((error) => {
@@ -3336,6 +3361,53 @@ const productOptions = useMemo(() => {
   });
 }, [productPricing, productStock, mainStockAvailability]);
 
+function makeCustomerCartLine(product) {
+    const displayName = product.option
+  ? `${product.name.split(" / ")[0].replace(
+      new RegExp(`\\s+${CUSTOMER_PRODUCT_OPTIONS[product.code]?.options[0]}$`, "i"),
+      ""
+    )} — ${product.option}`
+  : product.name;
+
+const cartProduct = {
+  ...product,
+  name: displayName,
+};
+return cartProduct;
+}
+  // Persist variant identifiers, quantity and reviewed price only; never customer details.
+  useEffect(() => {
+    if (!pricingReady || hydratedBasket.current) return;
+    hydratedBasket.current = true;
+    try {
+      const result = recoverCart(localStorage.getItem(basketKey), productOptions, makeCustomerCartLine);
+      basketTimestamp.current = result.updatedAt || Date.now();
+      setCart(result.lines);
+      setBasketNotice(result.message);
+    } catch { setBasketNotice("Saved basket could not be restored."); }
+    setBasketReady(true);
+  }, [pricingReady, productOptions, basketKey]);
+  useEffect(() => {
+    if (!basketReady) return;
+    try { if (cart.length) localStorage.setItem(basketKey, saveBasket(cart,basketTimestamp.current || Date.now())); else localStorage.removeItem(basketKey); }
+    catch { /* Basket remains usable in memory if browser storage is unavailable. */ }
+  }, [cart,basketReady,basketKey]);
+  useEffect(() => {
+    if (!basketReady) return;
+    setCart(old => {
+      const next = reconcileCart(old,productOptions,makeCustomerCartLine);
+      return JSON.stringify(old) === JSON.stringify(next) ? old : next;
+    });
+  }, [productOptions,basketReady]);
+  const changeCustomerQuantity = (id,qty) => {
+    if (submissionLock.current || !Number.isInteger(qty) || qty<0 || qty>999) return;
+    basketTimestamp.current=Date.now();
+    setCart(old=>old.map(l=>l.id===id?{...l,qty}:l).filter(l=>l.qty>0));
+  };
+  const clearSavedCustomerBasket = () => {
+    try { localStorage.removeItem(basketKey); } catch {}
+    setCart([]);
+  };
   const filteredProducts = useMemo(() => {
   return productOptions.filter((item) => {
    const customerCategory = getCustomerCategory(item);
@@ -3380,13 +3452,13 @@ const groupedProducts = useMemo(() => {
   return Object.values(groups);
 }, [filteredProducts, productImages]);
 const cancelCurrentOrder = () => {
-  setCart([]);
+  clearSavedCustomerBasket();
 
   setCustomer({
     name: "",
     phone: "",
     email: "",
-    orderType: "Collection",
+    orderType: "",
     address: "",
     notes: "",
   });
@@ -3407,19 +3479,11 @@ const cancelCurrentOrder = () => {
   const addToCart = (product, quantity = 1) => {
     const qty = Number(quantity);
     if (!Number.isSafeInteger(qty) || qty < 1 || qty > 999) return;
-    const displayName = product.option
-  ? `${product.name.split(" / ")[0].replace(
-      new RegExp(`\\s+${CUSTOMER_PRODUCT_OPTIONS[product.code]?.options[0]}$`, "i"),
-      ""
-    )} — ${product.option}`
-  : product.name;
-
-const cartProduct = {
-  ...product,
-  name: displayName,
-};
+    const cartProduct = makeCustomerCartLine(product);
+    const displayName = cartProduct.name;
+    basketTimestamp.current = Date.now();
     setCart(current => current.some(item => item.id === cartProduct.id)
-      ? current.map(item => item.id === cartProduct.id ? { ...item, qty: item.qty + qty } : item)
+      ? current.map(item => item.id === cartProduct.id ? { ...item, qty: Math.min(999,item.qty + qty) } : item)
       : [...current, { ...cartProduct, qty }]);
 
     const availableOnOrder =
@@ -3455,10 +3519,8 @@ const cartWeightKg = cart.reduce(
   0
 );
 
-const deliveryFee =
-  customer.orderType === "Delivery"
-    ? DELIVERY_TIERS.find((tier) => cartWeightKg <= tier.maxKg)?.fee || 0
-    : 0;
+const customerDeliveryQuote = deliveryQuote(cart, customer.orderType);
+const deliveryFee = customer.orderType === "Delivery" ? customerDeliveryQuote.fee : 0;
 
 const normalizeOrderStatus = (status) => {
   if (!status || status === "New") return "New Order";
@@ -4236,6 +4298,10 @@ const gaClientId = localStorage.getItem("ga_client_id") || null;
 };
 
 const validateOrderDetails = () => {
+  if (!["Collection","Delivery"].includes(customer.orderType) || (customer.orderType === "Delivery" && customerDeliveryQuote.fee === null)) {
+    showNotification(customerDeliveryQuote.error || "Choose delivery or collection.", "warning", "Delivery details required");
+    return false;
+  }
   if (cart.length === 0) {
     showNotification(
   "Your cart is empty. Please add products before placing an order.",
@@ -4268,19 +4334,18 @@ const validateOrderDetails = () => {
 
 
 const resetCheckoutForm = () => {
-  setCart([]);
+  clearSavedCustomerBasket();
   setCustomer({
     name: "",
     phone: "",
     email: "",
-    orderType: "Collection",
+    orderType: "",
     address: "",
     notes: "",
   });
   setPaymentMethod("EFT / Proof of Payment");
   setShowOrderConfirm(false);
   setShowEftConfirm(false);
-  localStorage.removeItem("pendingPayfastOrderId");
 };
 
 const saveOrderOnly = async () => {
@@ -4288,12 +4353,33 @@ const saveOrderOnly = async () => {
     throw new Error("Order validation failed");
   }
 
+  const payload = buildOrderPayload();
+  if (ISOLATED_INTEGRATION) {
+    const expectedStatus = payload.orderType === "Collection" ? "Pending Stock Confirmation" : "Awaiting Payment";
+    if (payload.orderStatus !== expectedStatus || payload.paymentStatus !== expectedStatus || payload.items.length !== cart.length || payload.totalAmount !== productTotal + deliveryFee || (payload.orderType === "Collection" && (payload.deliveryFee !== 0 || payload.paymentMethod !== "Pending after stock confirmation"))) throw new Error("Test order payload failed validation");
+    return { id: "fixture-only", order_number: "TEST-" + Date.now() };
+  }
+  // Re-read current pricing before submitting. Changed totals require a fresh customer review.
+  const latest = await axios.get(`${API_BASE_URL}/product-pricing`);
+  const pricing = latest.data;
+  if (!pricing || typeof pricing !== "object" || Array.isArray(pricing)) throw new Error("Current prices could not be verified. Refresh before placing your order.");
+  if (cart.some(l => {
+    const key = getPricingKey(l.code,l.size);
+    const variant = catalog.find(p=>p.code===l.code)?.variants.find(v=>v.size===l.size);
+    return !variant || calculateSellingPrice(pricing[key] ?? supplierWholesalePrices[key] ?? Number(variant.price || 0)) !== l.price;
+  })) {
+    setProductPricing(pricing);
+    setBasketNotice("Prices changed. Please review your basket and confirm again.");
+    throw new Error("Prices changed; review the basket before placing your order.");
+  }
+  // Keep a local non-PII marker if the request outcome becomes uncertain. No blind second POST.
+  localStorage.setItem("tsm-order-submission-uncertain", "1");
   const response = await fetch(`${API_BASE_URL}/orders`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(buildOrderPayload()),
+    body: JSON.stringify(payload),
   });
 
   if (!response.ok) {
@@ -4311,11 +4397,18 @@ if (!data.success || !data.order) {
   throw new Error("Order could not be saved");
 }
 
+if (customer.orderType === "Delivery" && paymentMethod === "Pay Online") {
+  localStorage.setItem("pendingPayfastOrderId", data.order.id);
+  localStorage.setItem("tsm-pending-order-reference", data.order.order_number);
+  setPendingReference(data.order.order_number);
+}
+clearSavedCustomerBasket();
+localStorage.removeItem("tsm-order-submission-uncertain");
 await loadOrders();
 
 // Google Analytics - successful order submission
 if (typeof window.gtag === "function") {
-  ReactGA.event("order_submitted", {
+  try { ReactGA.event("order_submitted", {
     transaction_id: data.order.order_number,
     value: Number(data.order.total || 0),
     currency: "ZAR",
@@ -4326,7 +4419,7 @@ items: cart.map((item) => ({
   price: Number(item.price || 0),
   quantity: Number(item.qty || 1),
 })),
-  });
+  }); } catch (analyticsError) { console.warn("Order analytics unavailable", analyticsError); }
 }
 
 return data.order;
@@ -4334,7 +4427,7 @@ return data.order;
 
 const submitEftOrder = async () => {
   try {
-    ReactGA.event("begin_checkout", {
+    if (!ISOLATED_INTEGRATION) ReactGA.event("begin_checkout", {
   currency: "ZAR",
   value: Number(total),
   items: cart.map((item) => ({
@@ -4347,6 +4440,7 @@ const submitEftOrder = async () => {
 });
     const savedOrder = await saveOrderOnly();
 
+if (ISOLATED_INTEGRATION) clearSavedCustomerBasket();
 setOrderSuccessNumber(savedOrder.order_number);
 
 setOrderSuccessType(
@@ -4357,7 +4451,7 @@ setOrderSuccessType(
   } catch (error) {
     console.error("EFT order error:", error);
     showNotification(
-  "Failed to save order. Please try again.",
+  error.message || "Order could not be confirmed. Please contact us before retrying.",
   "error",
   "Order Save Failed"
 );
@@ -4366,7 +4460,7 @@ setOrderSuccessType(
 
 const payWithPayFast = async () => {
   try {
-    ReactGA.event("begin_checkout", {
+    if (!ISOLATED_INTEGRATION) ReactGA.event("begin_checkout", {
       currency: "ZAR",
       value: Number(total),
       items: cart.map((item) => ({
@@ -4379,7 +4473,15 @@ const payWithPayFast = async () => {
     });
 
     const savedOrder = await saveOrderOnly();
+    if (ISOLATED_INTEGRATION) {
+      clearSavedCustomerBasket();
+      setOrderSuccessNumber(savedOrder.order_number);
+      setOrderSuccessType("fixture-payfast");
+      setShowOrderSuccess(true);
+      return;
+    }
     localStorage.setItem("pendingPayfastOrderId", savedOrder.id);
+    setCheckoutBlocked("Your order has been saved. If payment does not open, contact us on WhatsApp 068 759 7884 for the existing order. Do not place another order.");
 
     const response = await fetch(
       `${API_BASE_URL}/orders/${savedOrder.id}/create-payment-link`,
@@ -4403,10 +4505,25 @@ const payWithPayFast = async () => {
   } catch (error) {
     console.error("PayFast error:", error);
     showNotification(
-  "Payment could not be started. Please try again or use EFT.",
+  "Payment could not be started. If the order was saved, contact us for the existing order before trying again.",
   "error",
   "Payment Error"
 );
+  }
+};
+
+const submitCustomerCheckout = async () => {
+  if (submissionLock.current || checkoutBlocked || !basketReady || !pricingReady || !validateOrderDetails()) return;
+  if (!ISOLATED_INTEGRATION && (localStorage.getItem("pendingPayfastOrderId") || localStorage.getItem("tsm-order-submission-uncertain"))) {
+    setCheckoutBlocked("A previous order may already have been saved. Contact us before placing another order."); return;
+  }
+  submissionLock.current=true;setCheckoutBusy(true);
+  try {
+    if (customer.orderType === "Delivery" && paymentMethod === "Pay Online") await payWithPayFast();
+    else await submitEftOrder();
+  } finally {
+    if (!ISOLATED_INTEGRATION && (localStorage.getItem("pendingPayfastOrderId") || localStorage.getItem("tsm-order-submission-uncertain"))) setCheckoutBlocked("An order may already have been saved. Please contact us on WhatsApp 068 759 7884 to confirm the existing order before retrying.");
+    submissionLock.current=false;setCheckoutBusy(false);
   }
 };
 
@@ -6486,17 +6603,27 @@ ${data.get("eventDetails")}
       testMode={ISOLATED_INTEGRATION}
       onWebsite={() => { setLegacyCheckout(false); setShowShop(false); navigate("/"); setTimeout(() => window.scrollTo(0, 0), 0); }}
       onAdmin={() => { setAdminPinInput(""); setShowAdminPinModal(true); }}
-      onOpenBasket={() => {
-        setShoppingScroll(window.scrollY);
-        setLegacyCheckout(true);
-        requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById("cart")?.scrollIntoView({block:"start"})));
+      details={{...customer,payment:paymentMethod}}
+      setDetails={updater => {
+        const next = updater({...customer,payment:paymentMethod});
+        const {payment,...fields} = next;
+        setCustomer(fields); setPaymentMethod(payment);
       }}
+      onQuantity={changeCustomerQuantity}
+      onCancel={cancelCurrentOrder}
+      onComplete={submitCustomerCheckout}
+      busy={checkoutBusy}
+      blocked={checkoutBlocked || (!basketReady ? "Loading current prices. Please wait or refresh if prices cannot be loaded." : "")}
+      pendingReference={pendingReference}
+      basketNotice={basketNotice}
+      clearNotice={() => setBasketNotice("")}
       onAdd={(lines) => {
+        if (!basketReady || submissionLock.current) { showNotification("Current prices are still loading. Please wait or refresh.", "warning", "Catalogue loading"); return false; }
         const byId = new Map(productOptions.map(item => [item.id, item]));
         const chosen = lines.map(line => ({ item: byId.get(line.id), qty: line.qty }));
         if (chosen.some(line => !line.item || !Number.isSafeInteger(line.qty) || line.qty < 1 || line.qty > 999)) {
           showNotification("One or more product options changed. Please select your products again.", "warning", "Review your selection");
-          return;
+          return false;
         }
         chosen.forEach(({item, qty}) => addToCart(item, qty));
         if (chosen.length > 1 || chosen.some(line => line.qty > 1)) {
@@ -6550,13 +6677,15 @@ ${data.get("eventDetails")}
   <div className="order-success-overlay">
     <div className="order-success-card">
      <h2>
-  {orderSuccessType === "payfast"
+  {ISOLATED_INTEGRATION ? "Test order completed ✅" : orderSuccessType === "payfast"
     ? "Payment Received ✅"
     : orderSuccessType === "collection"
     ? "Collection Request Submitted ✅"
     : "Order Confirmed ✅"}
 </h2>
-        {orderSuccessType === "payfast" ? (
+        {ISOLATED_INTEGRATION ? (
+  <><p>Simulation only — no real order, payment, email or stock movement.</p><p>Reference: {orderSuccessNumber}</p><p>{orderSuccessType === "collection" ? "Pending Stock Confirmation" : "Awaiting Payment"}</p></>
+) : orderSuccessType === "payfast" ? (
   <>
     <p>Thank you. Your payment has been received successfully.</p>
 
