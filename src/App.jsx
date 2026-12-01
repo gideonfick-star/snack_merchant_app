@@ -8,6 +8,8 @@ import ReactGA from "react-ga4";
 import Quotations from "./Quotations";
 
 
+const NOVEMBER_CAMPAIGN_ACTIVE = false;
+
 const WHATSAPP_NUMBER = "27687597884";
 const EFT_BANK = "Capitec";
 const EFT_ACCOUNT_NAME = "The Snack Merchant";
@@ -1729,7 +1731,7 @@ const closeNotification = () => {
   // Clearance preview is opt-in locally; it does not activate the live promotion.
   const localClearancePreview = ['localhost', '127.0.0.1'].includes(window.location.hostname);
  const [showClearanceWelcome, setShowClearanceWelcome] = useState(() =>
-  new URLSearchParams(window.location.search).get('clearancePreview') !== '1' &&
+  NOVEMBER_CAMPAIGN_ACTIVE && new URLSearchParams(window.location.search).get('clearancePreview') !== '1' &&
   sessionStorage.getItem('clearance-preview-dismissed') !== '1'
 );
   const dismissClearanceWelcome = () => {
@@ -1737,12 +1739,13 @@ const closeNotification = () => {
     setShowClearanceWelcome(false);
   };
   const [showClearancePreview, setShowClearancePreview] = useState(
-    () => new URLSearchParams(window.location.search).get('clearancePreview') === '1'
+    () => NOVEMBER_CAMPAIGN_ACTIVE && new URLSearchParams(window.location.search).get('clearancePreview') === '1'
   );
   const [clearanceProducts, setClearanceProducts] = useState([]);
   const [catalogueSpecials, setCatalogueSpecials] = useState([]);
 
 useEffect(() => {
+  if (!NOVEMBER_CAMPAIGN_ACTIVE) return;
   let active = true;
 
   const loadCatalogueSpecials = async () => {
@@ -1782,7 +1785,7 @@ useEffect(() => {
   const [clearanceSubmitting, setClearanceSubmitting] = useState(false);
   const [clearanceReceipt, setClearanceReceipt] = useState(null);
  ;
-  const [clearanceCheckoutEnabled, setClearanceCheckoutEnabled] = useState(true);
+  const [clearanceCheckoutEnabled, setClearanceCheckoutEnabled] = useState(NOVEMBER_CAMPAIGN_ACTIVE);
   const clearanceSelected = clearanceProducts.filter(p => (clearanceCart[p.id] || 0) > 0);
   const clearanceSubtotal = clearanceSelected.reduce((sum,p) => sum + Number(p.promotional_price) * clearanceCart[p.id], 0);
   const clearanceWeight = clearanceSelected.reduce((sum,p) => sum + (Number.parseInt(p.pack_size,10)||0) * clearanceCart[p.id]/1000, 0);
@@ -1819,7 +1822,7 @@ useEffect(() => {
   const [clearanceLoading, setClearanceLoading] = useState(false);
   const [clearanceError, setClearanceError] = useState('');
   useEffect(() => {
-    if (!showClearancePreview) return;
+    if (!NOVEMBER_CAMPAIGN_ACTIVE || !showClearancePreview) return;
     let active = true;
     setClearanceLoading(true);
     fetch(`${API_BASE_URL}/clearance-products`)
@@ -2183,6 +2186,7 @@ const customerMainStockStatus = (code, option, size) => {
     : "In Stock";
 };
 const getCatalogueSpecial = (code, option, size) => {
+  if (!NOVEMBER_CAMPAIGN_ACTIVE) return null;
   const mapped = CUSTOMER_STOCK_CODE_MAP[code];
 
   const productCode = mapped
@@ -5485,7 +5489,7 @@ const page = categoryContent[selectedCategoryPage];
 </div>
 );
 }
- if (showClearancePreview && !showShop) {
+ if (NOVEMBER_CAMPAIGN_ACTIVE && showClearancePreview && !showShop) {
     return clearancePreviewContent();
   }
  if (showShop) {
@@ -5527,7 +5531,7 @@ const page = categoryContent[selectedCategoryPage];
   <a href="#reseller">Become a Reseller</a>
   <a href="#contact">Contact</a>
 
-  {true && (
+  {NOVEMBER_CAMPAIGN_ACTIVE && (
   <button
     type="button"
     onClick={() => {
@@ -5553,7 +5557,7 @@ setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 0);
   </button>
 </nav>
       </header>
-{showClearanceWelcome && (
+{NOVEMBER_CAMPAIGN_ACTIVE && showClearanceWelcome && (
   <div
   className="promotion-overlay"
   role="dialog"

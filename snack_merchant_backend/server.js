@@ -1471,6 +1471,11 @@ app.post("/orders", async (req, res) => {
       });
     }
 
+    // Retired campaign: reject new promotional carts, including stale browser tabs.
+    if (items.some(item => item && (item.isNovemberSpecial === true || item.clearanceProductId != null || item.promotionCode === "NOV2026-30"))) {
+      return res.status(409).json({ success: false, error: "The November Special has ended. Refresh the shop and rebuild your cart at normal prices." });
+    }
+
     for (const item of items) {
       const qty = Number(item.qty);
       const price = Number(item.price);

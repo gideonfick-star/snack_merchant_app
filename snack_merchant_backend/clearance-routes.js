@@ -2,6 +2,7 @@
 // This is a staged module: checkout remains OFF until payment lifecycle integration.
 module.exports = function registerClearanceRoutes(app, pool, requireAdminAuth) {
   const promotionCode = 'NOV2026-30';
+  const campaignActive = false; // Retired campaign; historical payment lifecycle remains enabled.
   // Checkout stays disabled until payment verification is tested end-to-end.
   const enabled = () => process.env.CLEARANCE_CHECKOUT_ENABLED === 'true' && process.env.CLEARANCE_PAYMENT_INTEGRATION_VERIFIED === 'true';
   const money = n => Math.round(Number(n) * 100);
@@ -58,6 +59,7 @@ module.exports = function registerClearanceRoutes(app, pool, requireAdminAuth) {
 
 
   app.get('/clearance-products', async (req, res) => {
+    if (!campaignActive) return res.json({ success: true, promotionCode, preview: false, products: [] });
     // Local development preview only. Never expose inactive products in production.
     const remoteIp = req.socket.remoteAddress || '';
     const loopback = remoteIp === '127.0.0.1' || remoteIp === '::1' || remoteIp === '::ffff:127.0.0.1';
@@ -677,6 +679,7 @@ available_quantity: stockAvailabilityVerified
   // Local-only dry run: executes the real SQL path, then always rolls back.
   // Requires an explicit temporary environment opt-in; never available in production.
   app.post(['/clearance-orders', '/clearance-orders/dry-run'], async (req, res) => {
+    if (!campaignActive) return res.status(410).json({ success: false, error: 'The November Special has ended.' });
     const dryRun = req.path === '/clearance-orders/dry-run';
     const remoteIp = req.socket.remoteAddress || '';
     const loopback = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(remoteIp);
