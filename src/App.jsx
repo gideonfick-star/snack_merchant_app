@@ -6,6 +6,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import ReactGA from "react-ga4";
 import Quotations from "./Quotations";
+import CustomerShopping from "./CustomerShopping.jsx";
 
 
 const NOVEMBER_CAMPAIGN_ACTIVE = false;
@@ -25,7 +26,12 @@ const DELIVERY_TIERS = [
 ];
 
 const DELIVERY_METHOD = "PUDO Delivery";
-const API_BASE_URL =
+// Explicit isolated CP integration build uses only the local fixture server.
+const ISOLATED_INTEGRATION = import.meta.env.MODE === "ux-integration";
+if (ISOLATED_INTEGRATION && !["localhost", "127.0.0.1"].includes(window.location.hostname)) {
+  throw new Error("The isolated integration build must only run on loopback.");
+}
+const API_BASE_URL = ISOLATED_INTEGRATION ? window.location.origin :
   ["localhost", "127.0.0.1"].includes(window.location.hostname)
     ? `http://${window.location.hostname}:5000`
     : "https://snack-merchant-app.onrender.com";
@@ -2108,6 +2114,9 @@ useEffect(() => {
 }
 }, [location.pathname]);
   const [showShop, setShowShop] = useState(false);
+  const [legacyCheckout, setLegacyCheckout] = useState(false);
+  const [shoppingScroll, setShoppingScroll] = useState(0);
+  useEffect(() => { if (!showShop) setLegacyCheckout(false); }, [showShop]);
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeStock, setActiveStock] = useState("All Stock");
   const [search, setSearch] = useState("");
@@ -3395,7 +3404,9 @@ const cancelCurrentOrder = () => {
 
   window.location.hash = "#products";
 };
-  const addToCart = (product) => {
+  const addToCart = (product, quantity = 1) => {
+    const qty = Number(quantity);
+    if (!Number.isSafeInteger(qty) || qty < 1 || qty > 999) return;
     const displayName = product.option
   ? `${product.name.split(" / ")[0].replace(
       new RegExp(`\\s+${CUSTOMER_PRODUCT_OPTIONS[product.code]?.options[0]}$`, "i"),
@@ -3408,8 +3419,8 @@ const cartProduct = {
   name: displayName,
 };
     setCart(current => current.some(item => item.id === cartProduct.id)
-      ? current.map(item => item.id === cartProduct.id ? { ...item, qty: item.qty + 1 } : item)
-      : [...current, { ...cartProduct, qty: 1 }]);
+      ? current.map(item => item.id === cartProduct.id ? { ...item, qty: item.qty + qty } : item)
+      : [...current, { ...cartProduct, qty }]);
 
     const availableOnOrder =
     !product.isNovemberSpecial &&
@@ -6464,7 +6475,37 @@ ${data.get("eventDetails")}
 
  return (
   <div className="app">
-    <button
+    {!isAdmin && <CustomerShopping
+      hidden={legacyCheckout}
+      productOptions={productOptions}
+      productImages={productImages}
+      categories={CUSTOMER_CATEGORIES}
+      categoryFor={getCustomerCategory}
+      basket={cart}
+      deliveryTiers={DELIVERY_TIERS}
+      testMode={ISOLATED_INTEGRATION}
+      onWebsite={() => { setLegacyCheckout(false); setShowShop(false); navigate("/"); setTimeout(() => window.scrollTo(0, 0), 0); }}
+      onAdmin={() => { setAdminPinInput(""); setShowAdminPinModal(true); }}
+      onOpenBasket={() => {
+        setShoppingScroll(window.scrollY);
+        setLegacyCheckout(true);
+        requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById("cart")?.scrollIntoView({block:"start"})));
+      }}
+      onAdd={(lines) => {
+        const byId = new Map(productOptions.map(item => [item.id, item]));
+        const chosen = lines.map(line => ({ item: byId.get(line.id), qty: line.qty }));
+        if (chosen.some(line => !line.item || !Number.isSafeInteger(line.qty) || line.qty < 1 || line.qty > 999)) {
+          showNotification("One or more product options changed. Please select your products again.", "warning", "Review your selection");
+          return;
+        }
+        chosen.forEach(({item, qty}) => addToCart(item, qty));
+        if (chosen.length > 1 || chosen.some(line => line.qty > 1)) {
+          const count = chosen.reduce((sum, line) => sum + line.qty, 0);
+          setCartToast(`${count} packs added to cart${chosen.some(line => line.item.stockStatus === "Available on Order") ? ". Some items Available on Order — estimated lead time 2–3 working days." : ""}`);
+        }
+      }}
+    />}
+    {(isAdmin || legacyCheckout) && <button
       type="button"
       className="back-to-website-btn"
       onClick={() => {
@@ -6474,7 +6515,7 @@ ${data.get("eventDetails")}
 }}
     >
       ← Back to Website
-    </button>
+    </button>}
 
     
 {cartToast && (
@@ -6584,6 +6625,7 @@ ${data.get("eventDetails")}
     </div>
   </div>
 )}
+{(isAdmin || legacyCheckout) && <>
 {!isAdmin && (
   <a href="#cart" className="floating-cart">
     <span className="cart-icon">🛒</span>
@@ -7913,6 +7955,7 @@ if (
 
       {(!isAdmin || adminView === "products") && (
 <section id="cart" className="cart">
+        {!isAdmin && legacyCheckout && <button type="button" onClick={() => { setLegacyCheckout(false); requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, shoppingScroll))); }} style={{marginBottom:16,padding:"10px 18px",border:"1px solid #d4af37",background:"#151515",color:"#d4af37",borderRadius:8,cursor:"pointer"}}>← Continue shopping in new catalogue</button>}
         <h2>Your Cart</h2>
         {cart.length > 0 && (
   <button
@@ -8202,6 +8245,7 @@ if (
   <p>Email: info@thesnackmerchant.co.za</p>
   <p>Website: www.thesnackmerchant.co.za</p>
 </footer>
+</>}
 
 {showOrderConfirm && (
   <div
