@@ -1,0 +1,15 @@
+# CP45B — Admin payment compatibility candidate
+Base: 0c08485, CP45A. Install only the named full replacement files. No production activation, SQL or real payment testing is authorized by this package.
+
+## Changes
+- Recovery-enabled orders use an Admin-authenticated payment-link route; existing Admin appearance and session mechanism retained. A link allocates exactly one ledger entry under an order-row lock. Signed link uses persisted amount and existing gateway helper; link itself is not proof of payment. Clipboard fallback permits copying the original message without another issuance.
+- For recovery-enabled collection orders: Pending Stock Confirmation -> Collection Approved (EFT available), or Converted to PUDO Delivery (no charge yet) -> Awaiting Payment after customer address confirmation. The latter saves actual weight-tier fee, address, delivery type and total atomically, without re-pricing items. The existing status dropdown triggers a native address prompt; accept or cancel explicitly. Conversion confirmation message estimates from saved items and blocks misleading unknown/overweight totals.
+- EFT confirmation, Admin payment initiation and cancellation of keyed orders use the same row lock; an existing attempt prevents another initiation, changing the delivery or cancellation. Verified PayFast ITN reconciliation and existing stock sync functions are retained. Paid EFT confirmation is not silently repeated; stock sync failures require review.
+- Legacy endpoints reject paid, partially paid, terminal and unconfirmed collection orders. Historical unkeyed orders otherwise retain their existing workflow; no historical payment methods or amounts are rewritten. Historical collection orders with the original pending method may still require manual reconciliation; do not issue a new payment against an uncertain historical payment.
+- No changes to Stock Control sync function, Resend notification block, Admin login or CSS. No new database migration.
+
+## Verification
+72/72 Node tests passed in isolated source copy (63 existing + 9 new). Backend syntax and JSX parsing passed. Database tests in this package use simulated connections; no actual gateway, Resend or stock service called. Local Vite build and visual/admin workflow acceptance still required. Existing fixture server does not simulate the Admin write endpoints; do not use production backend to test fictional orders. Actual PostgreSQL concurrency for the new Admin services, legacy historical collection handling, old-client compatibility, provider acceptance of the copied signed URL and provider-side duplicate payment protection remain release checks. Repeated signed link use is not proven to be prevented by PayFast. Do not claim production readiness or enable flags yet.
+
+## Rollback
+Before activation and before any production data is created, restore App.jsx and server.js from checkpoint 0c08485 and remove the new helper/tests/README if required. If live recovery or payment records exist, retain database ledgers and reconcile; do not blindly roll back schema or disable compatibility routes.

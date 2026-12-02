@@ -1107,9 +1107,10 @@ useEffect(() => {
 const generatePayFastLinkForOrder = async (order) => {
   try {
     const response = await fetch(
-      `${API_BASE_URL}/orders/${order.id}/create-payment-link`,
+      `${API_BASE_URL}/orders/${order.id}/${order.checkout_submission_hash ? "admin-payment-link" : "create-payment-link"}`,
       {
         method: "POST",
+        credentials: "include",
       }
     );
 
@@ -1117,7 +1118,7 @@ const generatePayFastLinkForOrder = async (order) => {
 
     if (!data.success || !data.paymentUrl) {
       showNotification(
-  "Failed to generate the PayFast payment link. Please try again.",
+  data.error || "Payment link could not be generated. Check the order before retrying.",
   "error",
   "Payment Link Error"
 );
@@ -1146,7 +1147,13 @@ Website: www.thesnackmerchant.co.za
 
 The Snack Merchant 🌰`;
 
-    await navigator.clipboard.writeText(message);
+    await loadOrders();
+    try {
+      await navigator.clipboard.writeText(message);
+    } catch {
+      window.prompt("Payment link was generated. Copy this message now. Do not generate another link.", message);
+      return;
+    }
 
     showNotification(
   "PayFast payment message copied successfully.",
@@ -1156,7 +1163,7 @@ The Snack Merchant 🌰`;
   } catch (error) {
     console.error("Generate PayFast link error:", error);
     showNotification(
-  "Failed to generate PayFast payment link. Please try again.",
+  "Payment link could not be copied or confirmed. Check the order before retrying.",
   "error",
   "Payment Link Error"
 );
@@ -1414,12 +1421,15 @@ const buildCustomerConfirmationMessage = (order) => {
 
   // If a Collection order is converted to PUDO but no delivery fee has been saved yet,
   // show the minimum PUDO fee so the customer understands the revised payable amount.
-  const convertedPudoFee =
-    savedDeliveryFee > 0 ? savedDeliveryFee : DELIVERY_TIERS[0]?.fee || 69;
+  const conversionQuote = order.checkout_submission_hash && isCollection && orderStatus === "Converted to PUDO Delivery"
+    ? deliveryQuote(Array.isArray(order.items) ? order.items : [], "Delivery") : null;
+  const convertedPudoFee = conversionQuote
+    ? (conversionQuote.grams > 0 ? conversionQuote.fee : null)
+    : savedDeliveryFee > 0 ? savedDeliveryFee : DELIVERY_TIERS[0]?.fee || 69;
 
   const convertedPudoTotal =
     orderStatus === "Converted to PUDO Delivery" && isCollection
-      ? orderTotal + convertedPudoFee
+      ? (convertedPudoFee === null ? null : orderTotal + convertedPudoFee)
       : orderTotal;
 
   const orderTypeLabel = isCollection
@@ -1532,10 +1542,10 @@ As a result, additional PUDO delivery charges will apply.
 ${orderSummary}
 
 Additional PUDO Delivery Fee:
-R${formatMoney(convertedPudoFee)}
+${convertedPudoFee === null ? "Delivery charge requires confirmation; do not pay yet." : `R${formatMoney(convertedPudoFee)}`}
 
 Revised Total Payable Including PUDO Delivery:
-R${formatMoney(convertedPudoTotal)}
+${convertedPudoTotal === null ? "To be confirmed" : `R${formatMoney(convertedPudoTotal)}`}
 
 Next step:
 Please confirm via WhatsApp on 068 759 7884 whether you would like us to proceed with the PUDO Locker Delivery order.
@@ -1555,6 +1565,10 @@ If you do not wish to proceed, please let us know and we will cancel the order.
 
 If we do not receive confirmation within 3 business days, the order will be cancelled and any reserved stock will be released.`;
   }
+
+if (order.checkout_submission_hash && paymentMethodLabel === "PayFast" && ["Awaiting Payment", "Collection Approved"].includes(orderStatus)) {
+  return `Your order is awaiting verified online payment.\n\n${orderSummary}\n${deliveryDetails}\nUse the existing PayFast payment instructions or contact us to check the existing payment before trying again. Do not make an additional EFT payment.`;
+}
 
 if (orderStatus === "Awaiting Payment") {
   message += `Your order is approved and awaiting payment.
@@ -5661,6 +5675,12 @@ const isSeparateSpecial =
 
 const confirmEFT = confirmingPayment && !isSeparateSpecial;
 const confirmSpecialEFT = confirmingPayment && isSeparateSpecial;
+let confirmedDeliveryAddress;
+if (order.checkout_submission_hash && order.order_type === "Collection" && order.order_status === "Converted to PUDO Delivery" && newOrderStatus === "Awaiting Payment") {
+  confirmedDeliveryAddress = window.prompt("Enter the PUDO locker / delivery address confirmed by the customer. The delivery fee will be calculated from the saved items.");
+  if (!confirmedDeliveryAddress?.trim()) return;
+}
+
 
 const response = confirmSpecialEFT
   ? await axios.post(
@@ -5674,7 +5694,7 @@ const response = confirmSpecialEFT
         : `${API_BASE_URL}/orders/${order.id}/admin-status`,
       confirmEFT
         ? { paymentStatus: "Paid", orderStatus: "Paid" }
-        : { orderStatus: newOrderStatus },
+        : { orderStatus: newOrderStatus, ...(confirmedDeliveryAddress ? {deliveryAddress: confirmedDeliveryAddress.trim()} : {}) },
       { withCredentials: true }
     );
 

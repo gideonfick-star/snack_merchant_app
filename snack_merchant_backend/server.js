@@ -1315,7 +1315,13 @@ app.patch("/orders/:id/status", requireAdminAuth, async (req, res) => {
       });
     }
 
-    const result = await pool.query(
+    let result;
+    if (existingOrder.checkout_submission_hash) {
+      if(paymentStatus !== 'Paid' || orderStatus !== 'Paid') return res.status(409).json({success:false,error:'Use the verified payment or administrative status workflow.'});
+      try { result={rows:[await require('./customer-admin-payment').confirmEft(pool,id)]}; }
+      catch(err){return res.status(err.status||500).json({success:false,error:err.status?err.message:'EFT confirmation could not be verified.'});}
+    } else {
+    result = await pool.query(
       `
       UPDATE public.orders
       SET
@@ -1327,6 +1333,8 @@ app.patch("/orders/:id/status", requireAdminAuth, async (req, res) => {
       `,
       [paymentStatus || null, orderStatus || null, id]
     );
+
+    }
 
     const updatedOrder = result.rows[0];
     let stockSync = null;
@@ -1405,6 +1413,15 @@ app.patch("/orders/:id/admin-status", requireAdminAuth, async (req, res) => {
       });
     }
 
+    const current = (await pool.query("SELECT * FROM public.orders WHERE id=$1",[id])).rows[0];
+    if(current?.checkout_submission_hash) {
+      try {
+        const service=require('./customer-admin-payment');
+        const collectionTransition=current.order_type==='Collection' && current.payment_status!=='Paid' && ['Collection Approved','Converted to PUDO Delivery','Awaiting Payment'].includes(orderStatus);
+        const order=collectionTransition ? await service.collectionUpdate(pool,id,orderStatus,req.body?.deliveryAddress) : await service.adminStatus(pool,id,orderStatus);
+        return res.json({success:true,order});
+      } catch(err) {return res.status(err.status||500).json({success:false,error:err.status?err.message:'Order update could not be confirmed.'});}
+    }
     const result = await pool.query(
       `
       UPDATE public.orders
@@ -1435,6 +1452,14 @@ app.patch("/orders/:id/admin-status", requireAdminAuth, async (req, res) => {
       error: "Unable to update order status.",
     });
   }
+});
+
+// Admin-only initiation for recovery orders. Never expose the checkout secret.
+app.post("/orders/:id/admin-payment-link", requireAdminAuth, async (req,res)=>{
+  res.set("Cache-Control","no-store");
+  if(process.env.CUSTOMER_CHECKOUT_RECOVERY_ENABLED!=="true" || process.env.CUSTOMER_PAYMENT_STATUS_ENABLED!=="true" || process.env.CUSTOMER_PAYFAST_GATEWAY_ENABLED!=="true") return res.status(503).json({success:false,error:"Secure payment is not enabled."});
+  try { return res.json(await require("./customer-admin-payment").adminStart(pool,req.params.id,process.env)); }
+  catch(err){return res.status(err.status||503).json({success:false,error:err.status?err.message:"Payment initiation uncertain. Reconcile before retrying."});}
 });
 
 // ================= CREATE ORDER =================
@@ -2258,6 +2283,8 @@ app.post("/orders/:id/create-payment-link", async (req, res) => {
       }
     }
 
+    if (!clearanceGuard.rowCount && !require("./customer-admin-payment").legacyEligible(order)) return res.status(409).json({success:false,error:"Order is not eligible for another PayFast payment. Check payment status and delivery details."});
+
     const paymentData = {
       merchant_id: process.env.PAYFAST_MERCHANT_ID,
       merchant_key: process.env.PAYFAST_MERCHANT_KEY,
@@ -2339,11 +2366,11 @@ app.post("/create-payment", async (req, res) => {
     });
 
     const verifiedOrderResult = await pool.query(
-      `SELECT order_number, total_amount, payment_method, to_jsonb(o)->>'checkout_submission_hash' AS checkout_submission_hash FROM public.orders o WHERE order_number = $1 LIMIT 1`,
+      `SELECT order_number, total_amount, payment_method, payment_status, order_status, order_type, delivery_address, delivery_fee, amount_paid, to_jsonb(o)->>'checkout_submission_hash' AS checkout_submission_hash FROM public.orders o WHERE order_number = $1 LIMIT 1`,
       [orderNumber || ""]
     );
     const verifiedOrder = verifiedOrderResult.rows[0];
-    if (!verifiedOrder || verifiedOrder.checkout_submission_hash || verifiedOrder.payment_method !== "PayFast" ||
+    if (!verifiedOrder || verifiedOrder.checkout_submission_hash || verifiedOrder.payment_method !== "PayFast" || !require("./customer-admin-payment").legacyEligible(verifiedOrder) ||
         !Number.isFinite(Number(verifiedOrder.total_amount)) ||
         Number(verifiedOrder.total_amount) <= 0) {
       return res.status(400).json({ success: false, error: "Invalid PayFast order" });
