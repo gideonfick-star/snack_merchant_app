@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const app=fs.readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
+const code=app.slice(app.indexOf('const saveOrderOnly = async'),app.indexOf('const submitEftOrder = async'));
+const payload={orderType:'Delivery',orderStatus:'Awaiting Payment',paymentStatus:'Awaiting Payment',paymentMethod:'EFT',totalAmount:139,deliveryFee:69,items:[{code:'a',size:'100g',price:70,qty:1}]};
+const order={id:1,order_number:'SM-TEST',order_type:'Delivery',total_amount:139};
+function harness({fixture=false,recovery=true,active=null,price=70,interrupted=false}={}) {
+ const calls=[];
+ const ctx={ISOLATED_INTEGRATION:fixture,RECOVERY_ENABLED:recovery,API_BASE_URL:'https://example.invalid',validateOrderDetails:()=>true,buildOrderPayload:()=>payload,cart:payload.items,productTotal:70,deliveryFee:69,customer:{orderType:'Delivery'},paymentMethod:'EFT',readRecovery:()=>({active}),localStorage:{setItem:(k)=>calls.push(k),removeItem:()=>{}},recoveryStorageKey:'r',axios:{get:async()=>{calls.push('pricing');return {data:{'a-100g':price}};}},getPricingKey:(c,s)=>c+'-'+s,catalog:[{code:'a',variants:[{size:'100g',price:70}]}],supplierWholesalePrices:{},calculateSellingPrice:x=>x,setProductPricing:()=>{},setBasketNotice:()=>{},beginRecovery:()=>{calls.push('begin');return {token:active?.token||'new-token'}},refreshRecoveryState:()=>{},setRecoveryRetry:()=>{},recoveryRequest:async(base,token,p)=>{calls.push(['keyed',token,p]);if(interrupted)throw Error('interrupted');return order;},acceptRecoveredOrder:()=>calls.push('accepted'),setRecoveryMessage:()=>calls.push('warning'),window:{},fetch:async()=>{calls.push('legacy');return {ok:true,json:async()=>({success:true,order})}},clearSavedCustomerBasket:()=>{},loadOrders:async()=>{}};
+ vm.createContext(ctx);vm.runInContext(code+';globalThis.save=saveOrderOnly;',ctx);return {ctx,calls};
+}
+test('production flag defaults off and requires explicit production setting',()=>{const expr=app.match(/const RECOVERY_ENABLED = (.*);/)[1].replaceAll('import.meta.env','env');for(const [fixture,mode,flag,expected] of [[false,'production',undefined,false],[false,'production','false',false],[false,'production','true',true],[false,'development','true',false],[true,'ux-integration',undefined,true]])assert.equal(vm.runInNewContext(expr,{ISOLATED_INTEGRATION:fixture,env:{MODE:mode,VITE_CUSTOMER_CHECKOUT_RECOVERY_ENABLED:flag}}),expected);});
+test('production with recovery on validates prices and saves using checkout token, never legacy POST',async()=>{const {ctx,calls}=harness();assert.equal(await ctx.save(),order);assert.deepEqual(calls,['pricing','begin',['keyed','new-token',payload],'accepted']);});
+test('existing pending checkout reuses original token without fresh price check',async()=>{const {ctx,calls}=harness({active:{token:'original'},price:1});await ctx.save();assert.deepEqual(calls,['begin',['keyed','original',payload],'accepted']);});
+test('changed price before allocation does not create a submission',async()=>{const {ctx,calls}=harness({price:1});await assert.rejects(ctx.save(),/Prices changed/);assert.deepEqual(calls,['pricing']);});
+test('interrupted recovery does not fall back to unkeyed submission',async()=>{const {ctx,calls}=harness({interrupted:true});await assert.rejects(ctx.save(),/interrupted/);assert.deepEqual(calls,['pricing','begin',['keyed','new-token',payload],'warning']);});
+test('fixture stays on fixture path; disabled production retains legacy checkout',async()=>{const a=harness({fixture:true});await a.ctx.save();assert.deepEqual(a.calls,['begin',['keyed','new-token',payload],'accepted']);const b=harness({recovery:false});await b.ctx.save();assert.deepEqual(b.calls,['pricing','tsm-order-submission-uncertain','legacy']);});
+test('legacy confirm buttons use guarded checkout dispatcher',()=>{assert.equal((app.match(/setShowOrderConfirm\(false\);\s*submitCustomerCheckout\(\);/g)||[]).length,2);});

@@ -33,8 +33,8 @@ const DELIVERY_TIERS = [
 const DELIVERY_METHOD = "PUDO Delivery";
 // Explicit isolated CP integration build uses only the local fixture server.
 const ISOLATED_INTEGRATION = import.meta.env.MODE === "ux-integration";
-// Keep production recovery disabled until the backend/migration and gateway are verified.
-const RECOVERY_ENABLED = ISOLATED_INTEGRATION;
+// Production activation requires an explicit build-time flag; leave it unset until release approval.
+const RECOVERY_ENABLED = ISOLATED_INTEGRATION || (import.meta.env.MODE === "production" && import.meta.env.VITE_CUSTOMER_CHECKOUT_RECOVERY_ENABLED === "true");
 if (ISOLATED_INTEGRATION && !["localhost", "127.0.0.1"].includes(window.location.hostname)) {
   throw new Error("The isolated integration build must only run on loopback.");
 }
@@ -2288,31 +2288,43 @@ const saveOrderOnly = async () => {
     const expectedStatus = payload.orderType === "Collection" ? "Pending Stock Confirmation" : "Awaiting Payment";
     if (payload.orderStatus !== expectedStatus || payload.paymentStatus !== expectedStatus || payload.items.length !== cart.length || payload.totalAmount !== productTotal + deliveryFee || (payload.orderType === "Collection" && (payload.deliveryFee !== 0 || payload.paymentMethod !== "Pending after stock confirmation"))) throw new Error("Test order payload failed validation");
     if (customer.orderType === "Delivery" && paymentMethod === "Pay Online" && payload.paymentMethod !== "PayFast") throw new Error("Test payment method failed validation");
-    if (RECOVERY_ENABLED) {
-      const entry=beginRecovery(localStorage,recoveryStorageKey,cart);
-      refreshRecoveryState();setRecoveryRetry(false);
-      try {
-        const order=await recoveryRequest(API_BASE_URL,entry.token,payload);
-        acceptRecoveredOrder(entry,order);return order;
-      } catch(error) {
-        setRecoveryMessage("The order response was interrupted. Use Check previous order before submitting again.");
-        throw error;
-      }
-    }
-    return { id: "fixture-only", order_number: "TEST-" + Date.now() };
+    if (!RECOVERY_ENABLED) return { id: "fixture-only", order_number: "TEST-" + Date.now() };
   }
-  // Re-read current pricing before submitting. Changed totals require a fresh customer review.
-  const latest = await axios.get(`${API_BASE_URL}/product-pricing`);
-  const pricing = latest.data;
-  if (!pricing || typeof pricing !== "object" || Array.isArray(pricing)) throw new Error("Current prices could not be verified. Refresh before placing your order.");
-  if (cart.some(l => {
-    const key = getPricingKey(l.code,l.size);
-    const variant = catalog.find(p=>p.code===l.code)?.variants.find(v=>v.size===l.size);
-    return !variant || calculateSellingPrice(pricing[key] ?? supplierWholesalePrices[key] ?? Number(variant.price || 0)) !== l.price;
-  })) {
-    setProductPricing(pricing);
-    setBasketNotice("Prices changed. Please review your basket and confirm again.");
-    throw new Error("Prices changed; review the basket before placing your order.");
+  // Never reprice a possible replay: the original commercial payload must remain unchanged.
+  const activeRecovery = RECOVERY_ENABLED ? readRecovery(localStorage,recoveryStorageKey).active : null;
+  if (!ISOLATED_INTEGRATION && !activeRecovery) {
+    // Re-read current pricing before submitting. Changed totals require a fresh customer review.
+    const latest = await axios.get(`${API_BASE_URL}/product-pricing`);
+    const pricing = latest.data;
+    if (!pricing || typeof pricing !== "object" || Array.isArray(pricing)) throw new Error("Current prices could not be verified. Refresh before placing your order.");
+    if (cart.some(l => {
+      const key = getPricingKey(l.code,l.size);
+      const variant = catalog.find(p=>p.code===l.code)?.variants.find(v=>v.size===l.size);
+      return !variant || calculateSellingPrice(pricing[key] ?? supplierWholesalePrices[key] ?? Number(variant.price || 0)) !== l.price;
+    })) {
+      setProductPricing(pricing);
+      setBasketNotice("Prices changed. Please review your basket and confirm again.");
+      throw new Error("Prices changed; review the basket before placing your order.");
+    }
+  }
+  if (RECOVERY_ENABLED) {
+    const entry=beginRecovery(localStorage,recoveryStorageKey,cart);
+    refreshRecoveryState();setRecoveryRetry(false);
+    try {
+      const order=await recoveryRequest(API_BASE_URL,entry.token,payload);
+      acceptRecoveredOrder(entry,order);
+      // Preserve production order-submitted analytics; never let analytics interrupt checkout.
+      if (!ISOLATED_INTEGRATION && typeof window.gtag === "function") {
+        try { ReactGA.event("order_submitted", {
+          transaction_id: order.order_number, value: Number(order.total_amount), currency: "ZAR",
+          items: cart.map(item=>({item_id:item.code,item_name:item.name,item_variant:item.size,price:Number(item.price),quantity:Number(item.qty)})),
+        }); } catch (analyticsError) { console.warn("Order analytics unavailable", analyticsError); }
+      }
+      return order;
+    } catch(error) {
+      setRecoveryMessage("The order response was interrupted. Use Check previous order before submitting again.");
+      throw error;
+    }
   }
   // Keep a local non-PII marker if the request outcome becomes uncertain. No blind second POST.
   localStorage.setItem("tsm-order-submission-uncertain", "1");
@@ -2386,7 +2398,7 @@ if (ISOLATED_INTEGRATION && !RECOVERY_ENABLED) clearSavedCustomerBasket();
 setOrderSuccessNumber(savedOrder.order_number);
 
 setOrderSuccessType(
-  customer.orderType === "Collection" ? "collection" : "eft"
+  (savedOrder.order_type || customer.orderType) === "Collection" ? "collection" : "eft"
 );
     setShowOrderConfirm(false);
     setShowOrderSuccess(true);
@@ -6472,7 +6484,7 @@ if (
     className="confirm-send-btn"
     onClick={() => {
       setShowOrderConfirm(false);
-      submitEftOrder();
+      submitCustomerCheckout();
     }}
   >
     {customer.orderType === "Collection"
@@ -6487,7 +6499,7 @@ if (
     className="confirm-payfast-btn"
     onClick={() => {
       setShowOrderConfirm(false);
-      payWithPayFast();
+      submitCustomerCheckout();
     }}
   >
     Place Order & Pay with PayFast
