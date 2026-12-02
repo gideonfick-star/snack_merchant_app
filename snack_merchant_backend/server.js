@@ -1317,33 +1317,27 @@ app.patch("/orders/:id/status", requireAdminAuth, async (req, res) => {
     }
 
     let result;
-    if (existingOrder.checkout_submission_hash) {
-      if(paymentStatus !== 'Paid' || orderStatus !== 'Paid') return res.status(409).json({success:false,error:'Use the verified payment or administrative status workflow.'});
-      try { result={rows:[await require('./customer-admin-payment').confirmEft(pool,id,{revision:req.body?.expectedRevision,total:req.body?.expectedTotal})]}; }
-      catch(err){return res.status(err.status||500).json({success:false,error:err.status?err.message:'EFT confirmation could not be verified.'});}
+    if(paymentStatus === 'Paid' && orderStatus === 'Paid') {
+      try { result={rows:[await require('./customer-admin-payment').confirmManualPayment(pool,id,{revision:req.body?.expectedRevision,total:req.body?.expectedTotal})]}; }
+      catch(err){return res.status(err.status||500).json({success:false,error:err.status?err.message:'Manual payment confirmation could not be saved.'});}
+    } else if(existingOrder.checkout_submission_hash) {
+      return res.status(409).json({success:false,error:'Use the administrative status workflow.'});
     } else {
-    result = await pool.query(
-      `
-      UPDATE public.orders
-      SET
-        payment_status = COALESCE($1, payment_status),
-        order_status = COALESCE($2, order_status),
-        updated_at = CURRENT_TIMESTAMP
-      WHERE id = $3
-      RETURNING *
-      `,
-      [paymentStatus || null, orderStatus || null, id]
-    );
-
+      result = await pool.query(
+        `UPDATE public.orders SET payment_status=COALESCE($1,payment_status),order_status=COALESCE($2,order_status),updated_at=CURRENT_TIMESTAMP WHERE id=$3 RETURNING *`,
+        [paymentStatus || null, orderStatus || null, id]
+      );
     }
 
     const updatedOrder = result.rows[0];
     let stockSync = null;
 
-    // Only synchronise confirmed, paid EFT orders.
-    // Never use an admin status change to bypass PayFast verification.
-    if (
-      String(updatedOrder.payment_method || "").startsWith("EFT") &&
+    // Authenticated manual Paid confirmation uses the existing stock engine.
+    // Automated PayFast notifications retain their own independent verification.
+    if (updatedOrder.payment_status === "Paid" &&
+      ["PROCESSED","SUPPLIER_FULFILMENT","MANUAL_REVIEW"].includes(updatedOrder.stock_sync_status)) {
+      stockSync = {success:true,status:updatedOrder.stock_sync_status,alreadySynced:true};
+    } else if (
       updatedOrder.payment_status === "Paid" &&
       updatedOrder.stock_sync_status !== "PROCESSED" &&
       updatedOrder.stock_sync_status !== "SUPPLIER_FULFILMENT" &&
@@ -1353,7 +1347,7 @@ app.patch("/orders/:id/status", requireAdminAuth, async (req, res) => {
         stockSync = await syncPaidCustomerOrderToStockControl(updatedOrder);
       } catch (syncError) {
         console.error(
-          "EFT STOCK SYNC FAILED:",
+          "ADMIN PAID STOCK SYNC FAILED:",
           updatedOrder.order_number,
           syncError
         );
@@ -1418,7 +1412,13 @@ app.patch("/orders/:id/admin-status", requireAdminAuth, async (req, res) => {
     if(current?.checkout_submission_hash) {
       try {
         const service=require('./customer-admin-payment');
-        const collectionTransition=current.order_type==='Collection' && current.payment_status!=='Paid' && ['Collection Approved','Converted to PUDO Delivery','Awaiting Payment'].includes(orderStatus);
+        // Only invoke the amount-changing collection workflow when appropriate.
+        // Ordinary status changes must not depend on a payment gateway.
+        const collectionTransition=current.order_type==='Collection' && current.payment_status!=='Paid' && (
+          orderStatus==='Converted to PUDO Delivery' ||
+          (orderStatus==='Awaiting Payment' && current.order_status==='Converted to PUDO Delivery') ||
+          (orderStatus==='Collection Approved' && current.order_status==='Pending Stock Confirmation' && current.payment_method==='Pending after stock confirmation')
+        );
         const order=collectionTransition ? await service.collectionUpdate(pool,id,orderStatus,req.body?.deliveryAddress) : await service.adminStatus(pool,id,orderStatus);
         return res.json({success:true,order});
       } catch(err) {return res.status(err.status||500).json({success:false,error:err.status?err.message:'Order update could not be confirmed.'});}

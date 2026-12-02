@@ -5,7 +5,7 @@ function fail(message,status=409){throw Object.assign(new Error(message),{status
 function cents(value){const n=Number(value);if(!Number.isFinite(n)||n<0||!Number.isSafeInteger(Math.round(n*100))||Math.abs(n*100-Math.round(n*100))>1e-6)fail('Invalid saved order amount.');return Math.round(n*100);}
 function unpaid(o){return ['Unpaid','Awaiting Payment','Pending Stock Confirmation'].includes(o.payment_status)&&cents(o.amount_paid??0)===0;}
 function eligible(o){return unpaid(o)&&['Collection Approved','Awaiting Payment'].includes(o.order_status)&&((o.order_type==='Collection'&&o.order_status==='Collection Approved'&&cents(o.delivery_fee??0)===0)||(o.order_type==='Delivery'&&o.order_status==='Awaiting Payment'&&String(o.delivery_address||'').trim()&&cents(o.delivery_fee??0)>0));}
-async function locked(pool,id,operation){const db=await pool.connect();try{await db.query('BEGIN');const {rows:[o]}=await db.query('SELECT * FROM public.orders WHERE id=$1 FOR UPDATE',[id]);if(!o)fail('Order not found.',404);const guard=await db.query('SELECT 1 FROM public.clearance_reservations WHERE order_id=$1 LIMIT 1',[id]);if(guard.rowCount||String(o.order_number).startsWith('SM-CL-')||!o.checkout_submission_hash)fail('Use the existing historical order workflow.');const result=await operation(db,o);await db.query('COMMIT');return result;}catch(e){try{await db.query('ROLLBACK');}catch{}throw e;}finally{db.release();}}
+async function locked(pool,id,operation,allowLegacy=false){const db=await pool.connect();try{await db.query('BEGIN');const {rows:[o]}=await db.query('SELECT * FROM public.orders WHERE id=$1 FOR UPDATE',[id]);if(!o)fail('Order not found.',404);const guard=await db.query('SELECT 1 FROM public.clearance_reservations WHERE order_id=$1 LIMIT 1',[id]);if(guard.rowCount||String(o.order_number).startsWith('SM-CL-')||(!allowLegacy&&!o.checkout_submission_hash))fail('Use the existing historical order workflow.');const result=await operation(db,o);await db.query('COMMIT');return result;}catch(e){try{await db.query('ROLLBACK');}catch{}throw e;}finally{db.release();}}
 async function noAttempt(db,id){const q=await db.query('SELECT order_id FROM public.customer_payment_attempts WHERE order_id=$1',[id]);if(q.rowCount)fail('A payment attempt already exists. Reconcile it before changing payment or delivery.');}
 async function adminStart(pool,id,env){return locked(pool,id,async(db,o)=>{if(!eligible(o)||!['PayFast','EFT','EFT / Proof of Payment'].includes(o.payment_method))fail('Order is not ready for online payment. Confirm stock and delivery first.');await noAttempt(db,id);const amount=cents(o.total_amount);if(!amount)fail('Invalid saved order amount.');const paymentUrl=buildPaymentUrl(o,env);await db.query('INSERT INTO public.customer_payment_attempts (order_id, amount_cents) VALUES ($1,$2)',[id,amount]);await db.query("UPDATE public.orders SET payment_method='PayFast', payment_status='Unpaid', updated_at=CURRENT_TIMESTAMP WHERE id=$1",[id]);return {success:true,orderId:id,orderNumber:o.order_number,totalAmount:amount/100,paymentUrl};});}
 async function collectionUpdate(pool,id,next,address){return locked(pool,id,async(db,o)=>{if(o.order_type!=='Collection'||!unpaid(o)||![pending,'EFT','EFT / Proof of Payment'].includes(o.payment_method))fail('Collection cannot be changed after payment initiation.');await noAttempt(db,id);if(cents(o.delivery_fee??0)!==0)fail('Existing delivery charge requires review.');let fields={type:'Collection',fee:0,total:cents(o.total_amount)/100,address:o.delivery_address,method:pending,status:'Unpaid'};if(next==='Collection Approved'&&['Pending Stock Confirmation','Collection Approved'].includes(o.order_status)){fields.method='EFT / Proof of Payment';}else if(next==='Converted to PUDO Delivery'&&['Pending Stock Confirmation','Collection Approved','Converted to PUDO Delivery'].includes(o.order_status)){/* No charge or payment request before confirmation. */}else if(next==='Awaiting Payment'&&o.order_status==='Converted to PUDO Delivery'){const clean=typeof address==='string'?address.trim():'';if(!clean||clean.length>500)fail('Confirm the customer’s PUDO locker or delivery address first.');const items=typeof o.items==='string'?JSON.parse(o.items):o.items;if(!Array.isArray(items)||!items.length||items.some(l=>!Number.isSafeInteger(l.qty)||l.qty<1||l.qty>999))fail('Saved items require review.');const {deliveryQuote}=await import('./customer-catalogue.mjs');const quote=deliveryQuote(items,'Delivery');if(quote.fee===null||quote.grams<=0)fail(quote.error||'Saved pack weights require review.');const subtotal=items.reduce((sum,l)=>sum+cents(l.price)*l.qty,0);if(subtotal!==cents(o.total_amount))fail('Saved item total does not match the order. Review before payment.');fields={type:'Delivery',fee:quote.fee,total:(subtotal+cents(quote.fee))/100,address:clean,method:'EFT / Proof of Payment',status:'Unpaid'};}else fail('Invalid collection transition.');const {rows:[order]}=await db.query('UPDATE public.orders SET order_type=$2,delivery_fee=$3,total_amount=$4,delivery_address=$5,payment_method=$6,payment_status=$7,order_status=$8,updated_at=CURRENT_TIMESTAMP WHERE id=$1 RETURNING id,order_number,order_status',[id,fields.type,fields.fee,fields.total,fields.address,fields.method,fields.status,next]);return order;});}
@@ -19,11 +19,31 @@ async function confirmEft(pool,id,expected){return locked(pool,id,async(db,o)=>{
  await noAttempt(db,id);
  const {rows:[order]}=await db.query("UPDATE public.orders SET payment_status='Paid',order_status='Paid',updated_at=CURRENT_TIMESTAMP WHERE id=$1 RETURNING *",[id]);return order;
 });}
+// Manual confirmation is an authenticated Admin action, not a gateway callback.
+// Keep the saved payment attempt intact: it is evidence of a previously issued link.
+async function confirmManualPayment(pool,id,expected){return locked(pool,id,async(db,o)=>{
+ if(['Cancelled','Closed','Dispatched','Collected','Delivered','Collected / Dispatched'].includes(o.order_status))fail('This order is closed, cancelled or fulfilled.');
+ if(Number(o.revision_number||0)>0 && (!Number.isSafeInteger(expected?.revision)||expected.revision!==o.revision_number||typeof expected.total!=='number'||cents(expected.total)!==cents(o.total_amount)))fail('This order has been amended. Refresh it and confirm the revised amount before marking it Paid.');
+ const total=cents(o.total_amount);
+ if(!total||[o.amount_refunded,o.amount_credited,o.credit_applied].some(x=>cents(x??0)>0))fail('Existing credits or refunds require reconciliation.');
+ if(o.amount_paid!=null&&cents(o.amount_paid)>total)fail('Recorded payment exceeds the saved order total.');
+ if(o.payment_status==='Cancelled')fail('Cancelled payment requires reconciliation.');
+ // Collection orders initially use a placeholder, not a payment method.
+ // A manual confirmation defaults that placeholder to the existing EFT workflow.
+ const method=String(o.payment_method||'').trim();
+ const actualMethod=method==='PayFast'?'PayFast':method.startsWith('EFT')?method:'EFT / Proof of Payment';
+ const {rows:[order]}=await db.query("UPDATE public.orders SET payment_status='Paid',order_status='Paid',payment_method=$2,amount_paid=$3,updated_at=CURRENT_TIMESTAMP WHERE id=$1 RETURNING *",[id,actualMethod,total/100]);
+ return order;
+},true);}
 async function adminStatus(pool,id,next){return locked(pool,id,async(db,o)=>{
- if(o.payment_status!=='Paid'){
-  if(next!=='Cancelled')fail('Confirm payment before changing fulfilment status.');
+ // Ordinary fulfilment statuses do not verify or change payment status.
+ // Paid must use the manual confirmation handler. Cancellation remains separate.
+ if(next==='Paid')fail('Use the Admin payment confirmation workflow.');
+ if(o.order_status==='Cancelled'&&next!=='Cancelled')fail('Cancelled orders cannot be reopened.');
+ if(next==='Cancelled'){
+  if(o.payment_status==='Paid'||cents(o.amount_paid??0)>0)fail('Paid orders require the existing reconciliation workflow.');
   await noAttempt(db,id);
- }else if(!['Paid','Ready for Collection','Dispatched','Closed'].includes(next))fail('Paid orders require the existing reconciliation workflow.');
+ }
  const {rows:[order]}=await db.query('UPDATE public.orders SET order_status=$2,updated_at=CURRENT_TIMESTAMP WHERE id=$1 RETURNING id,order_number,order_status',[id,next]);return order;
 });}
-module.exports={adminStart,collectionUpdate,legacyEligible,confirmEft,adminStatus};
+module.exports={adminStart,collectionUpdate,legacyEligible,confirmEft,confirmManualPayment,adminStatus};

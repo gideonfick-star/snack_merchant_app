@@ -5694,26 +5694,14 @@ ${data.get("eventDetails")}
   const newOrderStatus = e.target.value;
 
   try {
-  const isEFT = String(order.payment_method || "")
-  .trim()
-  .toUpperCase()
-  .startsWith("EFT");
-
-const confirmingPayment =
-  newOrderStatus === "Paid" &&
-  order.payment_status !== "Paid";
-
-if (confirmingPayment && !isEFT) {
-  throw new Error(
-    "PayFast payments must be verified through PayFast."
-  );
-}
+  // Selecting Paid is the authenticated administrator's confirmation of receipt.
+const confirmingPayment = newOrderStatus === "Paid";
 
 const isSeparateSpecial =
   String(order.order_number || "").startsWith("SM-CL-");
 
 const confirmEFT = confirmingPayment && !isSeparateSpecial;
-const confirmSpecialEFT = confirmingPayment && isSeparateSpecial;
+const confirmSpecialEFT = confirmingPayment && isSeparateSpecial && order.payment_status !== "Paid";
 let confirmedDeliveryAddress;
 if (order.checkout_submission_hash && order.order_type === "Collection" && order.order_status === "Converted to PUDO Delivery" && newOrderStatus === "Awaiting Payment") {
   confirmedDeliveryAddress = window.prompt("Enter the PUDO locker / delivery address confirmed by the customer. The delivery fee will be calculated from the saved items.");
