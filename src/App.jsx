@@ -8,6 +8,7 @@ import ReactGA from "react-ga4";
 import Quotations from "./Quotations";
 import CustomerShopping from "./CustomerShopping.jsx";
 import { recoveryKey, readRecovery, beginRecovery, recordRecovery, finishRecovery, basketIdentity, recoveryRequest, paymentGuidance, withCheckoutLock, assertRecoverySnapshot } from "./customer-recovery-client.mjs";
+import { paymentAttemptRequest, attemptMessage } from "./customer-payment-attempt.mjs";
 import { persistedPaymentMethod, paymentReturnNotice } from "./customer-payment-integrity.mjs";
 import { BASKET_KEY, saveBasket, recoverCart, reconcileCart, deliveryQuote } from "./customer-checkout-model.mjs";
 
@@ -4383,7 +4384,13 @@ const checkRecoveredOrder = async (entry = null) => {
     }
     if(active)acceptRecoveredOrder(target,order);
     else setRecoveryMessage(`Order ${order.order_number}: ${order.order_status} / ${order.payment_status}. ${paymentGuidance(order)}`);
-    showNotification(`Order ${order.order_number}. ${paymentGuidance(order)}`,"info","Order status checked");
+    let guidance=paymentGuidance(order);
+    if(ISOLATED_INTEGRATION && order.payment_method==='PayFast'){
+      const status=await paymentAttemptRequest(API_BASE_URL,target.token);
+      guidance=attemptMessage(status);
+      setRecoveryMessage(`Order ${order.order_number}: ${guidance}`);
+    }
+    showNotification(`Order ${order.order_number}. ${guidance}`,"info","Order status checked");
     });
   }catch(error){setRecoveryMessage(error.message||"Order recovery is temporarily unavailable. Please check again.");}
   finally{submissionLock.current=false;setCheckoutBusy(false);}
@@ -4531,7 +4538,19 @@ const payWithPayFast = async () => {
 
     const savedOrder = await saveOrderOnly();
     if (ISOLATED_INTEGRATION) {
-      if(!RECOVERY_ENABLED)clearSavedCustomerBasket();
+      if(RECOVERY_ENABLED){
+        const entry=readRecovery(localStorage,recoveryStorageKey).recent.find(e=>e.order?.id===savedOrder.id && e.order?.order_number===savedOrder.order_number);
+        if(!entry)throw new Error("Saved order reference unavailable.");
+        try{
+          const status=await paymentAttemptRequest(API_BASE_URL,entry.token,true);
+          setRecoveryMessage(`Order ${savedOrder.order_number}: ${attemptMessage(status)}`);
+          showNotification(`Isolated test only. Order ${savedOrder.order_number}. ${attemptMessage(status)}`,"info","Payment attempt recorded");
+        }catch{
+          showNotification(`Order ${savedOrder.order_number} was saved. Check My Orders before paying again.`,"warning","Payment confirmation pending");
+        }
+        return;
+      }
+      clearSavedCustomerBasket();
       setOrderSuccessNumber(savedOrder.order_number);
       setOrderSuccessType("fixture-payfast");
       setShowOrderSuccess(true);

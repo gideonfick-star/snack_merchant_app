@@ -4,7 +4,8 @@ import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);
 const {insertCustomerOrder,recoverCustomerOrder,submissionHash}=require('../snack_merchant_backend/customer-order-recovery.js');
 // RAM-only fixture: no database clients, email or payment adapters.
-const rows=new Map(), interrupted=new Set();let nextId=1;
+const rows=new Map(), interrupted=new Set(), paymentAttempts=new Map();
+const {decision,result}=require('../snack_merchant_backend/customer-payment-attempt.js');let nextId=1;
 const fakePool={async query(sql,args){if(sql.startsWith('SELECT'))return {rows:rows.has(args[0])?[rows.get(args[0])]:[]};if(!sql.includes('ON CONFLICT (checkout_submission_hash) DO NOTHING'))throw Error('Unexpected fixture query');if(rows.has(args[14]))return {rows:[]};const row={id:nextId++,order_number:'TEST-RECOVERY-'+nextId,order_type:args[4],total_amount:args[8],delivery_fee:args[9],payment_method:args[10],order_status:args[12],payment_status:args[13],checkout_request_hash:args[15]};rows.set(args[14],row);return {rows:[row]};}};
 import fs from 'node:fs';
 import path from 'node:path';
@@ -55,11 +56,19 @@ const server = http.createServer((req,res)=>{
     req.on('end',()=>{if(tooBig)return json(res,{error:'Body too large'},413);try{const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));return body.pin==='000000'?json(res,{authenticated:true,fixture:true}):json(res,{authenticated:false,fixture:true},401);}catch{return json(res,{authenticated:false},400);}});
     return;
   }
-  if(req.method==='POST'&&['/orders','/orders/recover-checkout'].includes(pathname)){
+  if(req.method==='POST'&&['/orders','/orders/recover-checkout','/orders/checkout-payment-status','/orders/fixture-payment-start'].includes(pathname)){
     let chunks=[],size=0;req.on('data',c=>{size+=c.length;if(size<=262144)chunks.push(c)});
     req.on('end',async()=>{try{
       if(size>262144)return json(res,{error:'Fixture request too large'},413);
       const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));const token=body.checkoutSubmissionToken;const hash=submissionHash(token);
+      if(['/orders/checkout-payment-status','/orders/fixture-payment-start'].includes(pathname)){
+        const order=rows.get(hash);if(!order)return json(res,{success:false,error:'No saved fixture order'},404);
+        let attempt=paymentAttempts.get(hash);let allocated=false;
+        if(pathname==='/orders/fixture-payment-start'&&decision(order,attempt)==='READY'){
+          attempt={amount_cents:Math.round(Number(order.total_amount)*100)};paymentAttempts.set(hash,attempt);allocated=true;
+        }
+        return json(res,{success:true,status:{...result(order,attempt),allocated},fixture:true});
+      }
       if(pathname==='/orders/recover-checkout'){const order=await recoverCustomerOrder(fakePool,token);return order?json(res,{success:true,order,fixture:true}):json(res,{success:false,error:'No saved fixture order'},404);}
       if(!Array.isArray(body.items)||!body.items.length||!Number.isFinite(Number(body.totalAmount)))return json(res,{error:'Invalid fixture order'},400);
       const failBefore=body.customerName==='BEFORE SAVE TEST',failAfter=body.customerName==='RECOVERY TEST';

@@ -1443,6 +1443,18 @@ app.patch("/orders/:id/admin-status", requireAdminAuth, async (req, res) => {
 // Create order and promotional reservations in one database transaction.
 // Preserve the existing checkout and paid-order Stock Control sync.
 // Opt-in recovery foundation. Do not enable until migration and CP 4.2B.2 are accepted.
+// CP43A: authenticated-by-checkout-secret status only. No live payment initiation.
+app.post("/orders/checkout-payment-status", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  if (process.env.CUSTOMER_CHECKOUT_RECOVERY_ENABLED !== "true" || process.env.CUSTOMER_PAYMENT_STATUS_ENABLED !== "true")
+    return res.status(503).json({success:false,error:"Payment status is not enabled."});
+  try {
+    const status=await require("./customer-payment-attempt").paymentAttempt(pool,req.body?.checkoutSubmissionToken);
+    if(!status)return res.status(404).json({success:false,error:"Order not found."});
+    return res.json({success:true,status});
+  } catch(err){return res.status(err.status===400?400:503).json({success:false,error:"Payment status unavailable."});}
+});
+
 app.post("/orders/recover-checkout", async (req, res) => {
   res.set("Cache-Control", "no-store");
   if (process.env.CUSTOMER_CHECKOUT_RECOVERY_ENABLED !== "true") {
@@ -2338,7 +2350,7 @@ paymentData.signature = signature;
     const queryString = new URLSearchParams(paymentData).toString();
 
     const paymentUrl = `${process.env.PAYFAST_URL}?${queryString}`;
-    console.log("PAYFAST URL:", paymentUrl);
+    // Do not log payment URLs or customer details.
 
     res.json({
       success: true,
