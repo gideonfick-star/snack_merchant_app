@@ -1676,7 +1676,8 @@ app.post("/orders", async (req, res) => {
     let savedOrder;
     if (keyedSubmission) {
       if (hasNovemberSpecials) return res.status(409).json({ success: false, error: "Promotional checkout is not available." });
-      const outcome = await insertCustomerOrder(pool, req.body, req.body.checkoutSubmissionToken);
+      const { verifyWithDatabase } = await import("./customer-price-verification.mjs");
+      const outcome = await insertCustomerOrder(pool, req.body, req.body.checkoutSubmissionToken, payload => verifyWithDatabase(pool, payload));
       if (!outcome.created) return res.json({ success: true, order: outcome.order, recovered: true });
       savedOrder = outcome.order;
       orderNumber = savedOrder.order_number;

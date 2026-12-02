@@ -44,12 +44,13 @@ function checkReplay(row, hash) {
   }
   return publicOrder(row);
 }
-async function insertCustomerOrder(pool, payload, secret) {
+async function insertCustomerOrder(pool, payload, secret, verifyNewOrder) {
   const hash = submissionHash(secret);
   const fingerprint = requestHash(payload);
   const statuses = initialStatuses(payload);
   const existing = await findSubmission(pool, hash);
   if (existing) return { created: false, order: checkReplay(existing, fingerprint) };
+  if (verifyNewOrder) payload = await verifyNewOrder(payload);
   const orderNumber = `SM-${Date.now()}-${crypto.randomBytes(8).toString('hex')}`;
   // No check-then-insert race: PostgreSQL enforces the unique key atomically.
   const result = await pool.query(`INSERT INTO public.orders (

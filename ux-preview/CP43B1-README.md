@@ -1,0 +1,12 @@
+# CP 4.3B.1 — Shared customer catalogue and authoritative pricing foundation
+Baseline: 4180206 (feature/customer-ux-redesign). Local integration only.
+
+The catalogue, wholesale fallbacks and flavour configuration were extracted verbatim from App.jsx into customer-catalogue.mjs. The existing formula is unchanged: wholesale / 0.65, rounded UP to the next multiple of R5. Supabase product_pricing overrides the fallback wholesale cost as before. Shared deliveryQuote retains the existing PUDO thresholds. No price data or database schema changes.
+
+The recovery-enabled /orders branch checks new orders against the current product_pricing rows and the shared catalogue before inserting. The server rejects mismatched product identities, quantities, prices and delivery totals, and saves server-derived commercial line fields. Exact replays return the original order without repricing; no new email is generated. The loopback fixture uses the same validator with fallback prices. Existing legacy checkout paths, ITN, stock sync and admin UI are not changed in this package.
+
+Verification: 38 Node tests (32 existing plus six new); backend/module syntax checks and JSX transpilation; extracted data compared verbatim to 4180206. Vite compilation, browser testing, real database and current Supabase override verification not performed here.
+
+Release blockers: actual gateway initiation/reconciliation, safe handling of rejected/repriced checkout in the browser, authoritative price verification for all reachable normal-order creation routes (legacy route remains unchanged until coordinated release), concurrency and deployment configuration. No new live payment route. Do not enable production recovery or execute SQL. No live PayFast tests. Existing gateway notification and stock/email behaviour remains unmodified. A pricing read is a snapshot, not a database transaction locking price changes through order insertion.
+
+Rollback: restore these five tracked paths from 4180206: src/App.jsx, src/customer-checkout-model.mjs, snack_merchant_backend/server.js, snack_merchant_backend/customer-order-recovery.js, and ux-preview/cp2-serve.mjs (five paths in total); remove only the four new package files: snack_merchant_backend/customer-catalogue.mjs, snack_merchant_backend/customer-price-verification.mjs, ux-preview/CP43B1-price-verification.test.mjs, ux-preview/CP43B1-README.md. Rebuild the integration bundle. No database rollback is needed for this package. Do not overwrite unrelated work.

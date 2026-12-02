@@ -1,5 +1,6 @@
 // Local, isolated integration harness. No Supabase, Render, Resend, PayFast or Stock Control clients.
 import http from 'node:http';
+import {verifyCustomerPrices} from '../snack_merchant_backend/customer-price-verification.mjs';
 import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);
 const {insertCustomerOrder,recoverCustomerOrder,submissionHash}=require('../snack_merchant_backend/customer-order-recovery.js');
@@ -73,7 +74,7 @@ const server = http.createServer((req,res)=>{
       if(!Array.isArray(body.items)||!body.items.length||!Number.isFinite(Number(body.totalAmount)))return json(res,{error:'Invalid fixture order'},400);
       const failBefore=body.customerName==='BEFORE SAVE TEST',failAfter=body.customerName==='RECOVERY TEST';
       if(failBefore&&!interrupted.has(hash)){interrupted.add(hash);return json(res,{error:'Simulated interruption before saving'},503);}
-      const outcome=await insertCustomerOrder(fakePool,body,token);
+      const outcome=await insertCustomerOrder(fakePool,body,token,payload=>verifyCustomerPrices(payload,{}));
       if(failAfter&&!interrupted.has(hash)){interrupted.add(hash);return json(res,{error:'Simulated response lost after saving'},503);}
       return json(res,{success:true,order:outcome.order,recovered:!outcome.created,fixture:true});
     }catch(err){return json(res,{success:false,error:err.status?err.message:'Fixture recovery failed'},err.status||400);}});return;
