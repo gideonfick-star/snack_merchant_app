@@ -609,7 +609,68 @@ function expectedCustomerStockLines(items) {
 }
 // CUSTOMER STOCK COMPLETENESS GUARD END
 
+// Phase 4B: only explicitly evidenced physical-stock omissions may be recovered.
+function customerRecoveryManifest(orderItems, sale, notes, stockItems) {
+  if (orderItems.some(i => i.isNovemberSpecial) || !Array.isArray(sale?.reconciliation_items)) return null;
+  if (!Array.isArray(notes?.reviewItems) || !Array.isArray(notes?.supplierItems) || notes.supplierItems.length) return null;
+  const seen = new Map();
+  for (const row of sale.reconciliation_items) {
+    if (!row.external_item_reference || seen.has(row.external_item_reference)) return null;
+    seen.set(row.external_item_reference,row);
+  }
+  const review = new Map();
+  for (const row of notes.reviewItems) {
+    if (!row.id || review.has(String(row.id))) return null;
+    review.set(String(row.id),row);
+  }
+  const result = [];
+  const refs = new Set();
+  for (const item of orderItems) {
+    const ref = String(item.id || "");
+    if (!ref || refs.has(ref)) return null;
+    refs.add(ref);
+    const existing = seen.get(ref), omitted = review.get(ref);
+    const variant = matchCustomerStockVariant(item,stockItems);
+    if (!variant || (!existing && (!variant.is_active || !omitted || omitted.stock_variant_id !== variant.variant_id || Number(omitted.qty) !== Number(item.qty) || Number(omitted.price) !== Number(item.price)))) return null;
+    if (!Number.isSafeInteger(Number(item.qty)) || Number(item.qty) <= 0 || item.price == null || !Number.isFinite(Number(item.price)) || Number(item.price) < 0) return null;
+    if (existing && existing.variant_id !== variant.variant_id) return null;
+    result.push({external_item_reference:ref,variant_id:variant.variant_id,quantity:Number(item.qty),unit_price:Number(item.price)});
+  }
+  if ([...seen.keys()].some(ref=>!refs.has(ref)) || [...review.keys()].some(ref=>!refs.has(ref))) return null;
+  return result;
+}
+function customerRecoveryNotes(order) {
+  try { const n=typeof order.stock_sync_notes === "object" ? order.stock_sync_notes : JSON.parse(order.stock_sync_notes || "{}"); return n && typeof n === "object" && !Array.isArray(n) ? n : {}; }
+  catch (_) {return {};}
+}
+// Serialize normal customer sync entry points across backend instances.
+let activeCustomerStockSyncs = 0;
 async function syncPaidCustomerOrderToStockControl(order) {
+  const number=String(order.order_number || "").trim();
+  if (!number) throw new Error("Customer order number is missing");
+  const busy=()=>({success:false,status:"IN_PROGRESS",requiresReview:true,error:"Stock synchronization is already running or busy. Refresh the order and retry if necessary."});
+  if (activeCustomerStockSyncs >= 3) return busy();
+  activeCustomerStockSyncs++;
+  let lock, releaseError;
+  try {
+    lock=await pool.connect();
+    await lock.query("BEGIN");
+    const acquired=await lock.query("SELECT pg_try_advisory_xact_lock(hashtextextended($1, 41604)) AS acquired",[number]);
+    if (acquired.rows[0]?.acquired !== true) return busy();
+    const fresh=(await lock.query("SELECT * FROM public.orders WHERE order_number=$1",[number])).rows[0];
+    if (!fresh || fresh.payment_status !== "Paid" || /cancelled|expired/i.test(String(fresh.order_status))) throw new Error("Order is not eligible for stock synchronization");
+    if (["PROCESSED","SUPPLIER_FULFILMENT"].includes(fresh.stock_sync_status)) return {success:true,status:fresh.stock_sync_status,alreadySynced:true};
+    return await syncPaidCustomerOrderToStockControlUnlocked(fresh);
+  } finally {
+    if (lock) {
+      try {await lock.query("ROLLBACK");} catch(e){releaseError=e;}
+      lock.release(releaseError);
+    }
+    activeCustomerStockSyncs--;
+  }
+}
+
+async function syncPaidCustomerOrderToStockControlUnlocked(order) {
   const orderNumber = String(order.order_number || "").trim();
 
       if (!orderNumber) {
@@ -635,9 +696,8 @@ async function syncPaidCustomerOrderToStockControl(order) {
     }
     const expected = expectedCustomerStockLines(orderItems);
     const flagReview = async (sale, check, extra = {}) => {
-      let previous = {};
-      try { previous = JSON.parse(order.stock_sync_notes || "{}"); } catch (_) {}
-      if (!previous || typeof previous !== "object" || Array.isArray(previous)) previous = {};
+      const latest=(await pool.query("SELECT stock_sync_notes FROM public.orders WHERE order_number=$1",[orderNumber])).rows[0];
+      const previous=customerRecoveryNotes(latest || order);
       await updateCustomerStockSyncStatus(orderNumber, "MANUAL_REVIEW", JSON.stringify({
         ...previous, ...extra, stockSaleId: sale?.id || null, reconciliation: check
       }));
@@ -647,9 +707,24 @@ async function syncPaidCustomerOrderToStockControl(order) {
     const existingSale = await findExistingCustomerStockSale(orderNumber);
     if (existingSale) {
       const before = customerStockCompleteness(orderNumber, existingSale, expected, false);
-      if (!before.complete) return await flagReview(existingSale, before);
       const already = customerStockCompleteness(orderNumber, existingSale, expected, true);
-      if (!already.complete) await sendStockControlSalesRequest(`/api/sales/${existingSale.id}/process`, {});
+      if (!already.complete) {
+        if (!/^SM-[0-9]+(-[0-9a-f]{16})?$/.test(orderNumber) || orderItems.some(i=>i.isNovemberSpecial)) {
+          if (!before.complete) return await flagReview(existingSale,before);
+          await sendStockControlSalesRequest(`/api/sales/${existingSale.id}/process`, {});
+        } else {
+          const notes=customerRecoveryNotes(order);
+          // Existing complete manifests can safely resume pending items; missing
+          // lines require recorded review evidence, never inferred supplier stock.
+          const allReferencesPresent=expected.every(item=>existingSale.reconciliation_items?.some(row=>row.external_item_reference===item.external_item_reference));
+          const evidence=allReferencesPresent ? {...notes,reviewItems:notes.reviewItems || [],supplierItems:notes.supplierItems || []} : notes;
+          const availability=await fetchMainStockAvailability();
+          const manifest=customerRecoveryManifest(orderItems,existingSale,evidence,availability.items);
+          if (!manifest) return await flagReview(existingSale,{...before,reason:"Physical-stock intent cannot be verified; supplier or unmatched items require review"});
+          try {await sendStockControlSalesRequest(`/api/sales/${existingSale.id}/customer-recover`,{orderNumber,items:manifest});}
+          catch(error){return await flagReview(existingSale,{...already,reason:error.message});}
+        }
+      }
       const verified = await findExistingCustomerStockSale(orderNumber);
       const after = customerStockCompleteness(orderNumber, verified, expected, true);
       if (!after.complete || verified.id !== existingSale.id) return await flagReview(existingSale, after.complete ? {complete:false,reason:"Sale ID changed",missing:[]} : after);
@@ -657,6 +732,10 @@ async function syncPaidCustomerOrderToStockControl(order) {
       return {success:true, status:"PROCESSED", resumed:true};
     }
 
+    const previousNotes=customerRecoveryNotes(order);
+    if (previousNotes.stockSaleId || (Array.isArray(previousNotes.supplierItems) && previousNotes.supplierItems.length)) {
+      return await flagReview(null,{complete:false,reason:"Previous stock sale or supplier commitment requires verification before creating a sale",missing:[]},{stockSaleId:previousNotes.stockSaleId || null});
+    }
     const availability = await fetchMainStockAvailability();
 
     // Mixed checkout reservations must be represented by their corresponding
@@ -687,6 +766,9 @@ async function syncPaidCustomerOrderToStockControl(order) {
       supplierItems,
     } = classification;
 
+    if (supplierItems.length && [...(previousNotes.reviewItems || []),...(previousNotes.physicalItems || [])].some(i=>supplierItems.some(x=>String(x.id)===String(i.id)))) {
+      return await flagReview(null,{complete:false,reason:"Previously classified physical stock cannot be converted to supplier fulfilment automatically",missing:[]});
+    }
     // No physical MAIN stock needs to be deducted.
     if (stockedItems.length === 0) {
       const status =
@@ -740,10 +822,15 @@ async function syncPaidCustomerOrderToStockControl(order) {
       };
     });
 
+    // Store classification and first sale time before any external write.
+    const phase4SoldAt=Number.isFinite(Date.parse(previousNotes.phase4SoldAt)) ? previousNotes.phase4SoldAt : new Date().toISOString();
+    await updateCustomerStockSyncStatus(orderNumber,"MANUAL_REVIEW",JSON.stringify({reviewItems,supplierItems,physicalItems:stockedItems,phase4Classification:true,phase4SoldAt}));
     let created;
 
 try {
-  created = await sendStockControlSalesRequest(
+  if (/^SM-[0-9]+(-[0-9a-f]{16})?$/.test(orderNumber) && !orderItems.some(i=>i.isNovemberSpecial)) {
+    created=await sendStockControlSalesRequest("/api/sales/customer-create",{orderNumber,paymentMethod:String(order.payment_method || "").startsWith("EFT") ? "EFT" : "PayFast",items:saleItems,soldAt:phase4SoldAt});
+  } else created = await sendStockControlSalesRequest(
     "/api/sales",
     {
         sale_number: orderNumber,
@@ -782,21 +869,40 @@ try {
     const before = customerStockCompleteness(orderNumber, persisted, saleItems, false);
     if (!before.complete || persisted.id !== created.sale.id) return await flagReview(persisted || created.sale, before.complete ? {complete:false,reason:"Sale ID changed",missing:[]} : before, {reviewItems,supplierItems});
     const already = customerStockCompleteness(orderNumber, persisted, saleItems, true);
-    if (!already.complete) await sendStockControlSalesRequest(`/api/sales/${created.sale.id}/process`, {});
+    if (!already.complete) {
+      if (/^SM-[0-9]+(-[0-9a-f]{16})?$/.test(orderNumber) && !orderItems.some(i=>i.isNovemberSpecial)) {
+        await sendStockControlSalesRequest(`/api/sales/${created.sale.id}/customer-recover`,{orderNumber,items:saleItems});
+      } else {
+        await sendStockControlSalesRequest(`/api/sales/${created.sale.id}/process`, {});
+      }
+    }
     const verified = await findExistingCustomerStockSale(orderNumber);
     const processed = customerStockCompleteness(orderNumber, verified, saleItems, true);
     if (!processed.complete || verified.id !== created.sale.id) return await flagReview(verified || created.sale, processed.complete ? {complete:false,reason:"Sale ID changed",missing:[]} : processed, {reviewItems,supplierItems});
     const complete = customerStockCompleteness(orderNumber, verified, expected, true);
-    if (!complete.complete) return await flagReview(verified, complete, {reviewItems,supplierItems});
+    if (!complete.complete) {
+      if (/^SM-[0-9]+(-[0-9a-f]{16})?$/.test(orderNumber) && !orderItems.some(i=>i.isNovemberSpecial) && reviewItems.length && !supplierItems.length) {
+        const freshAvailability=await fetchMainStockAvailability();
+        const manifest=customerRecoveryManifest(orderItems,verified,{reviewItems,supplierItems},freshAvailability.items);
+        if (manifest) {
+          try {
+            await sendStockControlSalesRequest(`/api/sales/${verified.id}/customer-recover`,{orderNumber,items:manifest});
+            const recovered=await findExistingCustomerStockSale(orderNumber);
+            const finalCheck=customerStockCompleteness(orderNumber,recovered,manifest,true);
+            if (finalCheck.complete && recovered.id===verified.id) {
+              await updateCustomerStockSyncStatus(orderNumber,"PROCESSED",JSON.stringify({reviewItems:[],supplierItems:[],stockSaleId:recovered.id,reconciliation:finalCheck,recovered:true}));
+              return {success:true,status:"PROCESSED",recovered:true};
+            }
+          } catch(error) {return await flagReview(verified,{...complete,reason:error.message},{reviewItems,supplierItems});}
+        }
+      }
+      return await flagReview(verified, complete, {reviewItems,supplierItems});
+    }
     await updateCustomerStockSyncStatus(orderNumber, "PROCESSED", JSON.stringify({reviewItems,supplierItems,stockSaleId:verified.id,reconciliation:complete}));
     return {success:true,status:"PROCESSED"};
   } catch (error) {
-    await updateCustomerStockSyncStatus(
-      orderNumber,
-      "SYNC_FAILED",
-      error.message
-    );
-
+    const latest=(await pool.query("SELECT stock_sync_notes FROM public.orders WHERE order_number=$1",[orderNumber])).rows[0];
+    await updateCustomerStockSyncStatus(orderNumber,"SYNC_FAILED",JSON.stringify({...customerRecoveryNotes(latest || order),error:error.message}));
     throw error;
   }
 }
@@ -1287,6 +1393,19 @@ app.get("/orders", requireAdminAuth, async (req, res) => {
 
 // ================= UPDATE ORDER STATUS =================
 
+// Phase 4B: retry stock only; never reconfirm payment or send payment emails.
+app.post("/orders/:id/retry-stock-sync", requireAdminAuth, async (req,res) => {
+  try {
+    const order=(await pool.query("SELECT * FROM public.orders WHERE id=$1",[req.params.id])).rows[0];
+    if (!order || order.payment_status !== "Paid" || /cancelled|expired/i.test(String(order.order_status)) || !/^SM-[0-9]+(-[0-9a-f]{16})?$/.test(order.order_number || "") || !["MANUAL_REVIEW","SYNC_FAILED"].includes(order.stock_sync_status))
+      return res.status(409).json({success:false,error:"Order is not eligible for stock retry"});
+    const items=typeof order.items === "string" ? JSON.parse(order.items) : order.items;
+    if (!Array.isArray(items) || items.some(i=>i.isNovemberSpecial)) return res.status(409).json({success:false,error:"Special orders require their existing reconciliation workflow"});
+    const stockSync=await syncPaidCustomerOrderToStockControl(order);
+    return res.json({success:true,stockSync});
+  } catch(err) {return res.status(409).json({success:false,error:err.message || "Stock retry not confirmed"});}
+});
+
 app.patch("/orders/:id/status", requireAdminAuth, async (req, res) => {
   try {
     const { id } = req.params;
@@ -1371,14 +1490,15 @@ app.patch("/orders/:id/status", requireAdminAuth, async (req, res) => {
 
     // Authenticated manual Paid confirmation uses the existing stock engine.
     // Automated PayFast notifications retain their own independent verification.
-    if (updatedOrder.payment_status === "Paid" &&
+    const retryReview = paymentStatus === "Paid" && orderStatus === "Paid" && updatedOrder.stock_sync_status === "MANUAL_REVIEW" && /^SM-[0-9]+(-[0-9a-f]{16})?$/.test(updatedOrder.order_number || "") && !((typeof updatedOrder.items === "string" ? JSON.parse(updatedOrder.items) : updatedOrder.items) || []).some(i=>i.isNovemberSpecial);
+    if (updatedOrder.payment_status === "Paid" && !retryReview &&
       ["PROCESSED","SUPPLIER_FULFILMENT","MANUAL_REVIEW"].includes(updatedOrder.stock_sync_status)) {
       stockSync = {success:true,status:updatedOrder.stock_sync_status,alreadySynced:true};
     } else if (
       updatedOrder.payment_status === "Paid" &&
       updatedOrder.stock_sync_status !== "PROCESSED" &&
       updatedOrder.stock_sync_status !== "SUPPLIER_FULFILMENT" &&
-      updatedOrder.stock_sync_status !== "MANUAL_REVIEW"
+      (updatedOrder.stock_sync_status !== "MANUAL_REVIEW" || retryReview)
     ) {
       try {
         stockSync = await syncPaidCustomerOrderToStockControl(updatedOrder);
@@ -2249,7 +2369,8 @@ if (paymentStatus === "COMPLETE") {
 
     if (paidOrder.stock_sync_status !== "PROCESSED" &&
         paidOrder.stock_sync_status !== "SUPPLIER_FULFILMENT" &&
-        paidOrder.stock_sync_status !== "MANUAL_REVIEW") {
+        (paidOrder.stock_sync_status !== "MANUAL_REVIEW" ||
+          (/^SM-[0-9]+(-[0-9a-f]{16})?$/.test(orderNumber) && !((typeof paidOrder.items === "string" ? JSON.parse(paidOrder.items) : paidOrder.items) || []).some(i=>i.isNovemberSpecial)))) {
       await syncPaidCustomerOrderToStockControl(paidOrder);
     }
   } catch (stockSyncError) {

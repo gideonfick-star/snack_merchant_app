@@ -972,6 +972,7 @@ const [adminOrdersState, setAdminOrdersState] = useState("idle");
 const [adminOrdersError, setAdminOrdersError] = useState("");
 const adminOrdersRequest = useRef(0);
 const [clearanceAdminBusy, setClearanceAdminBusy] = useState(false);
+const [stockRetryBusy,setStockRetryBusy] = useState(null);
 
 const changeClearanceOrderStatus = async (order, nextStatus) => {
   if (!isAdmin) {
@@ -5699,6 +5700,19 @@ ${data.get("eventDetails")}
       </div>
 
       <div className="admin-order-actions">
+        {order.payment_status === "Paid" && /^SM-[0-9]+(-[0-9a-f]{16})?$/.test(order.order_number || "") && !/cancelled|expired/i.test(String(order.order_status)) && !order.is_clearance && ["MANUAL_REVIEW","SYNC_FAILED"].includes(order.stock_sync_status) && (
+          <button type="button" disabled={stockRetryBusy !== null} style={{background:"#111",color:"#d4af37",border:"1px solid #d4af37",borderRadius:6,padding:"8px 12px"}} onClick={async()=>{
+            setStockRetryBusy(order.id);
+            try {
+              const response=await axios.post(`${ADMIN_API_BASE_URL}/orders/${order.id}/retry-stock-sync`,{}, {withCredentials:true});
+              const sync=response.data?.stockSync;
+              if (!response.data?.success) throw new Error("Stock retry not confirmed");
+              showNotification(sync?.status === "PROCESSED" ? "All applicable stock deductions confirmed." : (sync?.reason || sync?.error || "Stock still requires review; no duplicate deduction requested."),sync?.status === "PROCESSED" ? "success" : "warning","Stock synchronization");
+            } catch(error) {showNotification(error.response?.data?.error || error.message,"error","Stock synchronization");}
+            finally {try {await loadOrders();} finally {setStockRetryBusy(null);}}
+          }}>{stockRetryBusy === order.id ? "Checking stock…" : "Retry Stock Sync"}</button>
+        )}
+
 
         <select
           className={`status-select order-${normalizeOrderStatus(order.order_status)

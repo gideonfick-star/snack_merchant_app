@@ -28,6 +28,10 @@
       "destination": "https://snack-merchant-app.onrender.com/orders"
     },
     {
+      "source": "/tsm-admin-api/orders/:id/retry-stock-sync",
+      "destination": "https://snack-merchant-app.onrender.com/orders/:id/retry-stock-sync"
+    },
+    {
       "source": "/tsm-admin-api/orders/:id/status",
       "destination": "https://snack-merchant-app.onrender.com/orders/:id/status"
     },
