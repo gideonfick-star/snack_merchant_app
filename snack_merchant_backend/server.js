@@ -1219,6 +1219,7 @@ app.post("/product-pricing", requireAdminAuth, async (req, res) => {
 require('./clearance-routes')(app, pool, requireAdminAuth);
 // The Snack Merchant - Quotations Management
 require('./quotation-routes')(app, pool, requireAdminAuth, { fetchStockAvailability: fetchMainStockAvailability, resend });
+require("./customer-order-amendments").register(app, pool, requireAdminAuth);
 
 // ================= LOAD ORDERS =================
 
@@ -1318,7 +1319,7 @@ app.patch("/orders/:id/status", requireAdminAuth, async (req, res) => {
     let result;
     if (existingOrder.checkout_submission_hash) {
       if(paymentStatus !== 'Paid' || orderStatus !== 'Paid') return res.status(409).json({success:false,error:'Use the verified payment or administrative status workflow.'});
-      try { result={rows:[await require('./customer-admin-payment').confirmEft(pool,id)]}; }
+      try { result={rows:[await require('./customer-admin-payment').confirmEft(pool,id,{revision:req.body?.expectedRevision,total:req.body?.expectedTotal})]}; }
       catch(err){return res.status(err.status||500).json({success:false,error:err.status?err.message:'EFT confirmation could not be verified.'});}
     } else {
     result = await pool.query(

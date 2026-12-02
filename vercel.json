@@ -68,6 +68,14 @@
       "destination": "https://snack-merchant-app.onrender.com/product-pricing"
     },
     {
+      "source": "/tsm-admin-api/orders/:id/amendment-editor",
+      "destination": "https://snack-merchant-app.onrender.com/orders/:id/amendment-editor"
+    },
+    {
+      "source": "/tsm-admin-api/orders/:id/amendments",
+      "destination": "https://snack-merchant-app.onrender.com/orders/:id/amendments"
+    },
+    {
       "source": "/(.*)",
       "destination": "/"
     }

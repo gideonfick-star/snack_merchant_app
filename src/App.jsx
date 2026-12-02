@@ -8,6 +8,7 @@ import autoTable from "jspdf-autotable";
 import ReactGA from "react-ga4";
 import Quotations from "./Quotations";
 import CustomerShopping from "./CustomerShopping.jsx";
+import CustomerOrderAmendment from "./CustomerOrderAmendment.jsx";
 import { recoveryKey, readRecovery, beginRecovery, recordRecovery, finishRecovery, basketIdentity, recoveryRequest, paymentGuidance, withCheckoutLock, assertRecoverySnapshot } from "./customer-recovery-client.mjs";
 import { paymentAttemptRequest, attemptMessage, submitGatewayPayment } from "./customer-payment-attempt.mjs";
 import { persistedPaymentMethod, paymentReturnNotice } from "./customer-payment-integrity.mjs";
@@ -5731,7 +5732,7 @@ const response = confirmSpecialEFT
         ? `${ADMIN_API_BASE_URL}/orders/${order.id}/status`
         : `${ADMIN_API_BASE_URL}/orders/${order.id}/admin-status`,
       confirmEFT
-        ? { paymentStatus: "Paid", orderStatus: "Paid" }
+        ? { paymentStatus: "Paid", orderStatus: "Paid", expectedRevision: Number(order.revision_number || 0), expectedTotal: Number(order.total_amount) }
         : { orderStatus: newOrderStatus, ...(confirmedDeliveryAddress ? {deliveryAddress: confirmedDeliveryAddress.trim()} : {}) },
       { withCredentials: true }
     );
@@ -5873,6 +5874,8 @@ if (
 )}
   
 </div>
+
+      {!ISOLATED_INTEGRATION && <CustomerOrderAmendment order={order} apiBase={ADMIN_API_BASE_URL} onSaved={async (result) => { await loadOrders(); showNotification(`Order ${result.orderNumber} updated to revision ${result.revision}.`, "success", "Amendment Saved"); }} />}
 
       {expandedOrderId === order.id && (
         <div className="admin-order-items">

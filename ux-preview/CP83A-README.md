@@ -1,0 +1,14 @@
+# CP 8.3A — Customer Order Amendment restoration (unpaid orders)
+Baseline: f90dee8, reconstructed from supplied CP45 source and CP45A, CP45B, CP81 and CP82 packages. Full replacement files, no dependencies added. Do not install over other tracked changes. Keep the previous files and Git checkpoint.
+
+## Scope
+- Existing Admin order card: Edit Order, amendment history, gold/dark product cards, +/- quantities, remove, add and direct substitution; replacement uses original quantity and merges duplicate product lines. New product prices use the current customer catalogue; existing lines retain the agreed price. No arbitrary unit-price overrides.
+- Existing order reference, status, contact data and payment method remain unchanged; revised delivery fee uses existing PUDO tiers. Confirm unpaid and enter reason. Save and commercial audit are in one PostgreSQL transaction with order-row lock and stale-version check. Refresh order card to use existing invoice/customer update actions. No new notifications or actual credit transactions.
+- Only new checkout-recovery orders in eligible unpaid states, with no payment attempt, credit/refund, clearance or tracked stock processing. Historical/manual orders, paid/partially paid and any outstanding PayFast attempt are blocked. This is a deliberately limited first restoration, not the complete credit/refund/FIFO reconciliation milestone. No Stock Control or Reseller changes.
+- Routes use existing Admin authentication and same-origin Vercel rewrites. Existing EFT confirmation of a revised order now requires its current revision and total. No new SQL migration in this package. Existing audit identity/constraints and live PostgreSQL permissions still require verification; any audit insert failure rolls back the order update.
+
+## Verification
+101 automated Node tests passed (84 existing + 17 new); new tests use simulated database transactions, not production PostgreSQL. JS syntax and JSX parsing checked. Production Vite build and actual desktop/mobile browser workflow not verified in the container. Run the full test suite and production build locally before deployment. Isolated UX integration fixture does not expose amendment editor because it does not implement the new API. Never start a local backend against live Supabase for testing. Before production activation verify database schema/constraints and release coordination (Render backend, Vercel frontend). Test legitimate unpaid order with customer consent; confirm revised invoice, history and subsequent correct payment and stock processing. Do not create synthetic production transactions.
+
+## Rollback
+Before production use, revert this change as a unit if necessary. After a real amendment has been saved, do not delete audit records or reverse order data through Git. Review the amended commercial amounts before reverting any payment safeguard.

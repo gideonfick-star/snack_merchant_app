@@ -12,7 +12,9 @@ async function collectionUpdate(pool,id,next,address){return locked(pool,id,asyn
 // Legacy orders retain their original payment-link compatibility, except terminal,
 // partially paid or unconfirmed collection orders. No historical records are rewritten.
 function legacyEligible(o){return !!o&&unpaid(o)&&!['Paid','Cancelled','Closed','Ready for Collection','Dispatched','Collected','Delivered','Collected / Dispatched','Payment Failed','Pending Stock Confirmation','Converted to PUDO Delivery'].includes(o.order_status)&&!(o.order_type==='Collection'&&o.order_status!=='Collection Approved'&&o.order_status!=='Awaiting Payment');}
-async function confirmEft(pool,id){return locked(pool,id,async(db,o)=>{
+async function confirmEft(pool,id,expected){return locked(pool,id,async(db,o)=>{
+ // A stale order card must not confirm EFT against an amended total.
+ if(Number(o.revision_number||0)>0 && (!Number.isSafeInteger(expected?.revision)||expected.revision!==o.revision_number||typeof expected.total!=='number'||cents(expected.total)!==cents(o.total_amount)))fail('This order has been amended. Refresh it and confirm the revised amount before marking it Paid.');
  if(!eligible(o)||!String(o.payment_method||'').startsWith('EFT'))fail('Confirm stock, delivery and EFT payment first. PayFast requires verified notification.');
  await noAttempt(db,id);
  const {rows:[order]}=await db.query("UPDATE public.orders SET payment_status='Paid',order_status='Paid',updated_at=CURRENT_TIMESTAMP WHERE id=$1 RETURNING *",[id]);return order;
