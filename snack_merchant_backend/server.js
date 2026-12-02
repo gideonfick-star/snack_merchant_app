@@ -565,6 +565,50 @@ async function updateCustomerStockSyncStatus(
 // CUSTOMER APP - PAID ORDER STOCK SYNCHRONISATION
 // =====================================================
 
+// CUSTOMER STOCK COMPLETENESS GUARD START
+function customerStockCompleteness(orderNumber, sale, expected, requireProcessed) {
+  if (!sale || sale.sale_number !== orderNumber || sale.external_reference !== orderNumber ||
+      sale.sales_source_id !== "27fcc1b2-d3b8-421b-a70d-2defe3a71f62" ||
+      sale.location_id !== "0c252377-005c-4c60-ac2a-6020309d6fea" ||
+      sale.sale_status !== "COMPLETED" || sale.payment_status !== "PAID" ||
+      !Array.isArray(sale.reconciliation_items)) {
+    return { complete: false, reason: "Sale identity, status or reconciliation detail unavailable", missing: [] };
+  }
+  const cents = value => value == null || value === "" || !Number.isFinite(Number(value)) || Number(value) < 0 ? NaN : Math.round(Number(value) * 100);
+  const planned = new Map();
+  let total = 0;
+  for (const item of expected) {
+    const ref = String(item.external_item_reference || "");
+    const qty = Number(item.quantity), price = cents(item.unit_price);
+    if (!ref || planned.has(ref) || !Number.isSafeInteger(qty) || qty <= 0 || !Number.isSafeInteger(price))
+      return { complete: false, reason: "Invalid or duplicate expected line", missing: [] };
+    planned.set(ref, {qty, price, variant: item.variant_id}); total += qty * price;
+  }
+  if (!planned.size) return {complete:false, reason:"No expected products", missing:[]};
+  const seen = new Set();
+  const problems = [];
+  for (const item of sale.reconciliation_items) {
+    const ref = String(item.external_item_reference || ""), want = planned.get(ref);
+    if (!want || seen.has(ref)) problems.push(`Unexpected or duplicate line: ${ref}`);
+    else if (Number(item.quantity) !== want.qty || cents(item.unit_price) !== want.price ||
+        cents(item.line_total) !== want.qty * want.price ||
+        (want.variant && String(item.variant_id) !== String(want.variant))) problems.push(`Line mismatch: ${ref}`);
+    if (requireProcessed && (item.processing_status !== "PROCESSED" || !item.stock_movement_id)) problems.push(`Stock not confirmed: ${ref}`);
+    seen.add(ref);
+  }
+  const missing = [...planned.keys()].filter(ref => !seen.has(ref));
+  if (missing.length) problems.push("Missing order products");
+  if (cents(sale.total_amount) !== total) problems.push("Sale total mismatch");
+  return {complete:problems.length === 0, reason:problems.join("; "), missing};
+}
+function expectedCustomerStockLines(items) {
+  return items.map(item => ({
+    external_item_reference: item.isNovemberSpecial ? `CLEARANCE-${item.clearanceProductId}` : String(item.id || ""),
+    quantity: Number(item.qty), unit_price: item.price
+  }));
+}
+// CUSTOMER STOCK COMPLETENESS GUARD END
+
 async function syncPaidCustomerOrderToStockControl(order) {
   const orderNumber = String(order.order_number || "").trim();
 
@@ -585,32 +629,32 @@ async function syncPaidCustomerOrderToStockControl(order) {
   }
 
   try {
-    // Resume an existing sale before attempting to create another.
-    const existingSale =
-      await findExistingCustomerStockSale(orderNumber);
-
-    if (existingSale) {
-      await sendStockControlSalesRequest(
-        `/api/sales/${existingSale.id}/process`,
-        {}
-      );
-
-      await updateCustomerStockSyncStatus(
-        orderNumber,
-        "PROCESSED",
-        "Existing Stock Control sale processed successfully"
-      );
-
-      return { success: true, resumed: true };
-    }
-
-    const orderItems =
-      typeof order.items === "string"
-        ? JSON.parse(order.items)
-        : order.items;
-
+    const orderItems = typeof order.items === "string" ? JSON.parse(order.items) : order.items;
     if (!Array.isArray(orderItems) || orderItems.length === 0) {
       throw new Error("Customer order contains no valid items");
+    }
+    const expected = expectedCustomerStockLines(orderItems);
+    const flagReview = async (sale, check, extra = {}) => {
+      let previous = {};
+      try { previous = JSON.parse(order.stock_sync_notes || "{}"); } catch (_) {}
+      if (!previous || typeof previous !== "object" || Array.isArray(previous)) previous = {};
+      await updateCustomerStockSyncStatus(orderNumber, "MANUAL_REVIEW", JSON.stringify({
+        ...previous, ...extra, stockSaleId: sale?.id || null, reconciliation: check
+      }));
+      return {success:true, status:"MANUAL_REVIEW", requiresReview:true, reason:check.reason};
+    };
+    // Never resume or certify a partial, unrelated or unverified sale.
+    const existingSale = await findExistingCustomerStockSale(orderNumber);
+    if (existingSale) {
+      const before = customerStockCompleteness(orderNumber, existingSale, expected, false);
+      if (!before.complete) return await flagReview(existingSale, before);
+      const already = customerStockCompleteness(orderNumber, existingSale, expected, true);
+      if (!already.complete) await sendStockControlSalesRequest(`/api/sales/${existingSale.id}/process`, {});
+      const verified = await findExistingCustomerStockSale(orderNumber);
+      const after = customerStockCompleteness(orderNumber, verified, expected, true);
+      if (!after.complete || verified.id !== existingSale.id) return await flagReview(existingSale, after.complete ? {complete:false,reason:"Sale ID changed",missing:[]} : after);
+      await updateCustomerStockSyncStatus(orderNumber, "PROCESSED", JSON.stringify({stockSaleId:verified.id, recovered:true, reconciliation:after}));
+      return {success:true, status:"PROCESSED", resumed:true};
     }
 
     const availability = await fetchMainStockAvailability();
@@ -732,27 +776,20 @@ try {
   created = { sale: recoveredSale };
 }
 
-    await sendStockControlSalesRequest(
-      `/api/sales/${created.sale.id}/process`,
-      {}
-    );
-
-    const status =
-  reviewItems.length > 0
-    ? "MANUAL_REVIEW"
-    : "PROCESSED";
-
-    await updateCustomerStockSyncStatus(
-      orderNumber,
-      status,
-      JSON.stringify({
-        reviewItems,
-        supplierItems,
-        stockSaleId: created.sale.id,
-      })
-    );
-
-    return { success: true, status };
+    // Verify the persisted header and all intended lines before processing,
+    // including the duplicate-create / lost-response recovery path.
+    const persisted = await findExistingCustomerStockSale(orderNumber);
+    const before = customerStockCompleteness(orderNumber, persisted, saleItems, false);
+    if (!before.complete || persisted.id !== created.sale.id) return await flagReview(persisted || created.sale, before.complete ? {complete:false,reason:"Sale ID changed",missing:[]} : before, {reviewItems,supplierItems});
+    const already = customerStockCompleteness(orderNumber, persisted, saleItems, true);
+    if (!already.complete) await sendStockControlSalesRequest(`/api/sales/${created.sale.id}/process`, {});
+    const verified = await findExistingCustomerStockSale(orderNumber);
+    const processed = customerStockCompleteness(orderNumber, verified, saleItems, true);
+    if (!processed.complete || verified.id !== created.sale.id) return await flagReview(verified || created.sale, processed.complete ? {complete:false,reason:"Sale ID changed",missing:[]} : processed, {reviewItems,supplierItems});
+    const complete = customerStockCompleteness(orderNumber, verified, expected, true);
+    if (!complete.complete) return await flagReview(verified, complete, {reviewItems,supplierItems});
+    await updateCustomerStockSyncStatus(orderNumber, "PROCESSED", JSON.stringify({reviewItems,supplierItems,stockSaleId:verified.id,reconciliation:complete}));
+    return {success:true,status:"PROCESSED"};
   } catch (error) {
     await updateCustomerStockSyncStatus(
       orderNumber,
