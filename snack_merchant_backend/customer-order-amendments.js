@@ -72,7 +72,15 @@ async function revisedItems(db,oldItems,selection){
   seen.add(l.id);const line=old.get(l.id)??current.get(l.id);if(!line)fail('A selected product is no longer available in the catalogue.');
   // Preserve the agreed original unit price and stock identity on retained lines.
   // New substitutions/additions use current authoritative Customer App pricing.
-  return {...line,qty:l.qty,price:cents(line.price)/100};
+  const basePrice=cents(line.price);
+  let price=basePrice;
+  // Explicit Admin-only override; ordinary checkout pricing is unchanged.
+  if(l.priceOverride!==undefined){
+   if(typeof l.priceOverride!=='number'||typeof l.basePrice!=='number'||cents(l.basePrice)!==basePrice)fail('The original unit price changed. Refresh and review the order.');
+   price=cents(l.priceOverride);
+   if(price<=0||price>100000000)fail('Enter a positive unit price, with no more than two decimal places.',400);
+  }
+  return {...line,qty:l.qty,price:price/100};
  });
 }
 async function saveAmendment(pool,id,body){
@@ -82,8 +90,8 @@ async function saveAmendment(pool,id,body){
  return locked(pool,id,async(db,order,oldItems)=>{
   if(body.version!==version(order))fail('This order changed after you opened the editor. Refresh and reopen it.');
   const items=await revisedItems(db,oldItems,body.items);
-  const oldQty=new Map(oldItems.map(l=>[l.id,l.qty]));
-  if(items.length===oldItems.length&&items.every(l=>oldQty.get(l.id)===l.qty))fail('Make at least one product or quantity change before saving.',400);
+  const oldQty=new Map(oldItems.map(l=>[l.id,l]));
+  if(items.length===oldItems.length&&items.every(l=>oldQty.get(l.id)?.qty===l.qty&&cents(oldQty.get(l.id).price)===cents(l.price)))fail('Make at least one product, quantity or unit price change before saving.',400);
   const {deliveryQuote}=await import('./customer-catalogue.mjs');
   const quote=deliveryQuote(items,order.order_type);
   if(quote.fee===null||order.order_type==='Delivery'&&quote.grams<=0)fail(quote.error||'The selected packs require a valid delivery weight.');
@@ -99,8 +107,9 @@ async function saveAmendment(pool,id,body){
  });
 }
 async function history(pool,id){
- const {rows}=await pool.query('SELECT revision_number,amendment_reason,previous_total,revised_total,created_at,amended_by FROM public.customer_order_amendments WHERE order_id=$1 ORDER BY revision_number DESC LIMIT 100',[validId(id)]);
- return {success:true,history:rows};
+ const {rows}=await pool.query(`SELECT revision_number,amendment_reason,previous_total,revised_total,created_at,amended_by, previous_order->'items' AS previous_items, revised_order->'items' AS revised_items FROM public.customer_order_amendments WHERE order_id=$1 ORDER BY revision_number DESC LIMIT 100`,[validId(id)]);
+ const safeLines=items=>Array.isArray(items)?items.map(l=>({name:String(l?.name??''),size:String(l?.size??''),qty:Number(l?.qty),price:Number(l?.price)})):null;
+ return {success:true,history:rows.map(({previous_items,revised_items,...h})=>({...h,previous_items:safeLines(previous_items),revised_items:safeLines(revised_items)}))};
 }
 function register(app,pool,auth){
  const handle=fn=>async(req,res)=>{res.set('Cache-Control','private, no-store');try{return res.json(await fn(req));}catch(e){if(!e.status)console.error('CUSTOMER AMENDMENT ERROR',e.code||e.name);return res.status(e.status||500).json({success:false,error:e.status?e.message:'The amendment could not be confirmed. Refresh the order and amendment history before retrying.'});}};
