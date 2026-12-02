@@ -1444,6 +1444,17 @@ app.patch("/orders/:id/admin-status", requireAdminAuth, async (req, res) => {
 // Preserve the existing checkout and paid-order Stock Control sync.
 // Opt-in recovery foundation. Do not enable until migration and CP 4.2B.2 are accepted.
 // CP43A: authenticated-by-checkout-secret status only. No live payment initiation.
+// CP43B2: explicit additional release gate; never allocate or issue a link while disabled.
+app.post("/orders/checkout-payment-start", async (req,res)=>{
+  res.set("Cache-Control","no-store");
+  if(process.env.CUSTOMER_CHECKOUT_RECOVERY_ENABLED!=="true" || process.env.CUSTOMER_PAYMENT_STATUS_ENABLED!=="true" || process.env.CUSTOMER_PAYFAST_GATEWAY_ENABLED!=="true")return res.status(503).json({success:false,error:"Secure payment is not enabled."});
+  try{
+    const status=await require("./customer-payfast-gateway").startPayment(pool,req.body?.checkoutSubmissionToken,process.env);
+    if(!status)return res.status(404).json({success:false,error:"Order not found."});
+    return res.json({success:true,status});
+  }catch(err){return res.status(err.status===400?400:503).json({success:false,error:"Payment could not be confirmed. Check My Orders before paying again."});}
+});
+
 app.post("/orders/checkout-payment-status", async (req, res) => {
   res.set("Cache-Control", "no-store");
   if (process.env.CUSTOMER_CHECKOUT_RECOVERY_ENABLED !== "true" || process.env.CUSTOMER_PAYMENT_STATUS_ENABLED !== "true")
@@ -2050,7 +2061,7 @@ app.post("/payfast-notify", async (req, res) => {
     // Normal orders must pass the same independent PayFast checks as clearance.
     const normalOrderResult = await pool.query(
   `SELECT id, order_number, items, total_amount,
-        payment_method, payment_status, stock_sync_status
+        payment_method, payment_status, stock_sync_status, to_jsonb(orders)->>'checkout_submission_hash' AS checkout_submission_hash
  FROM public.orders
  WHERE order_number = $1
  LIMIT 1`,
@@ -2067,6 +2078,10 @@ app.post("/payfast-notify", async (req, res) => {
       return res.status(400).send("Unsupported payment status");
     }
 
+    // Recovery-enabled payments must match the allocated attempt. Never allow a
+    // second provider transaction to silently overwrite a recorded payment.
+    if(normalOrder.checkout_submission_hash && paymentStatus !== "COMPLETE") return res.status(200).send("OK"); // uncertain; no retry authorization
+
     let newPaymentStatus = "Awaiting Payment";
     let newOrderStatus = "Awaiting Payment";
 
@@ -2081,7 +2096,7 @@ app.post("/payfast-notify", async (req, res) => {
       newOrderStatus = paymentStatus === "FAILED" ? "Payment Failed" : "Cancelled";
     }
 
-   const updateResult = await pool.query(
+   const updateNormalPayment = db => db.query(
   `
   UPDATE public.orders
   SET
@@ -2100,6 +2115,13 @@ RETURNING *
   `,
   [newPaymentStatus, newOrderStatus, orderNumber]
 );
+const updateResult = normalOrder.checkout_submission_hash
+  ? await require("./customer-payfast-gateway").reconcileVerifiedPayment(pool,normalOrder,itn,updateNormalPayment)
+  : await updateNormalPayment(pool);
+if(!updateResult){
+  console.error("RECOVERY PAYMENT RECONCILIATION REQUIRED",orderNumber);
+  return res.status(409).send("Payment requires manual reconciliation");
+}
 const updatedOrder = updateResult.rows[0];
 if (
   paymentStatus === "COMPLETE" &&

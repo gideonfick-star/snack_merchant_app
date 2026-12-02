@@ -9,7 +9,7 @@ import ReactGA from "react-ga4";
 import Quotations from "./Quotations";
 import CustomerShopping from "./CustomerShopping.jsx";
 import { recoveryKey, readRecovery, beginRecovery, recordRecovery, finishRecovery, basketIdentity, recoveryRequest, paymentGuidance, withCheckoutLock, assertRecoverySnapshot } from "./customer-recovery-client.mjs";
-import { paymentAttemptRequest, attemptMessage } from "./customer-payment-attempt.mjs";
+import { paymentAttemptRequest, attemptMessage, submitGatewayPayment } from "./customer-payment-attempt.mjs";
 import { persistedPaymentMethod, paymentReturnNotice } from "./customer-payment-integrity.mjs";
 import { BASKET_KEY, saveBasket, recoverCart, reconcileCart, deliveryQuote } from "./customer-checkout-model.mjs";
 
@@ -615,6 +615,7 @@ useEffect(() => {
   useEffect(()=>{if(RECOVERY_ENABLED){try{recoverySnapshot.current=localStorage.getItem(recoveryStorageKey);}catch{setStaleCheckout(true);}}},[]);
   const [recoveryRetry, setRecoveryRetry] = useState(false);
   const [recoveryMessage, setRecoveryMessage] = useState("");
+  const [paymentReadyToken,setPaymentReadyToken]=useState(null);
   const recoveryAutoChecked = useRef(false);
   useEffect(() => {
     if (!RECOVERY_ENABLED) return;
@@ -2234,6 +2235,7 @@ const checkRecoveredOrder = async (entry = null) => {
     assertRecoverySnapshot(localStorage,recoveryStorageKey,recoverySnapshot.current);
     const state=readRecovery(localStorage,recoveryStorageKey);
     const target=entry || state.active;
+    setPaymentReadyToken(null);
     if(!target)return;
     const active=state.active?.token===target.token;
     const order=await recoveryRequest(API_BASE_URL,target.token);
@@ -2245,14 +2247,30 @@ const checkRecoveredOrder = async (entry = null) => {
     if(active)acceptRecoveredOrder(target,order);
     else setRecoveryMessage(`Order ${order.order_number}: ${order.order_status} / ${order.payment_status}. ${paymentGuidance(order)}`);
     let guidance=paymentGuidance(order);
-    if(ISOLATED_INTEGRATION && order.payment_method==='PayFast'){
+    if(order.payment_method==='PayFast'){
       const status=await paymentAttemptRequest(API_BASE_URL,target.token);
       guidance=attemptMessage(status);
+      if(status.state==='READY')setPaymentReadyToken(target.token);
       setRecoveryMessage(`Order ${order.order_number}: ${guidance}`);
     }
     showNotification(`Order ${order.order_number}. ${guidance}`,"info","Order status checked");
     });
   }catch(error){setRecoveryMessage(error.message||"Order recovery is temporarily unavailable. Please check again.");}
+  finally{submissionLock.current=false;setCheckoutBusy(false);}
+};
+const continueRecoveredPayment=async(entry)=>{
+  if(!RECOVERY_ENABLED||submissionLock.current||staleCheckout||paymentReadyToken!==entry?.token)return;
+  submissionLock.current=true;setCheckoutBusy(true);setPaymentReadyToken(null);
+  try{
+    await withCheckoutLock(navigator.locks,recoveryStorageKey,async()=>{
+      assertRecoverySnapshot(localStorage,recoveryStorageKey,recoverySnapshot.current);
+      if(!readRecovery(localStorage,recoveryStorageKey).recent.some(e=>e.token===entry.token))throw new Error("Saved order unavailable");
+      const status=await paymentAttemptRequest(API_BASE_URL,entry.token,true,globalThis.fetch,ISOLATED_INTEGRATION);
+      if(!ISOLATED_INTEGRATION&&submitGatewayPayment(status))return;
+      setRecoveryMessage(`Order ${status.orderNumber}: ${attemptMessage(status)}`);
+      showNotification(`${ISOLATED_INTEGRATION?"Isolated test only. ":""}Order ${status.orderNumber}. ${attemptMessage(status)}`,"info","Payment status checked");
+    });
+  }catch{showNotification("Payment could not be confirmed. Check My Orders before paying again.","warning","Payment confirmation pending");}
   finally{submissionLock.current=false;setCheckoutBusy(false);}
 };
 useEffect(()=>{
@@ -2397,14 +2415,15 @@ const payWithPayFast = async () => {
     });
 
     const savedOrder = await saveOrderOnly();
-    if (ISOLATED_INTEGRATION) {
+    if (ISOLATED_INTEGRATION || RECOVERY_ENABLED) {
       if(RECOVERY_ENABLED){
         const entry=readRecovery(localStorage,recoveryStorageKey).recent.find(e=>e.order?.id===savedOrder.id && e.order?.order_number===savedOrder.order_number);
         if(!entry)throw new Error("Saved order reference unavailable.");
         try{
-          const status=await paymentAttemptRequest(API_BASE_URL,entry.token,true);
+          const status=await paymentAttemptRequest(API_BASE_URL,entry.token,true,globalThis.fetch,ISOLATED_INTEGRATION);
+          if(!ISOLATED_INTEGRATION&&submitGatewayPayment(status))return;
           setRecoveryMessage(`Order ${savedOrder.order_number}: ${attemptMessage(status)}`);
-          showNotification(`Isolated test only. Order ${savedOrder.order_number}. ${attemptMessage(status)}`,"info","Payment attempt recorded");
+          showNotification(`${ISOLATED_INTEGRATION?"Isolated test only. ":""}Order ${savedOrder.order_number}. ${attemptMessage(status)}`,"info","Payment attempt recorded");
         }catch{
           showNotification(`Order ${savedOrder.order_number} was saved. Check My Orders before paying again.`,"warning","Payment confirmation pending");
         }
@@ -4567,6 +4586,8 @@ ${data.get("eventDetails")}
       recoveryState={recoveryState}
       recoveryMessage={recoveryMessage}
       onRecovery={checkRecoveredOrder}
+      paymentReadyToken={paymentReadyToken}
+      onContinuePayment={continueRecoveredPayment}
       blocked={(RECOVERY_ENABLED && staleCheckout ? "Checkout changed in another tab. Refresh this page before continuing." : "") || checkoutBlocked || (RECOVERY_ENABLED && recoveryState.storageError ? "Saved checkout information could not be read. Contact us before placing an order." : "") || (RECOVERY_ENABLED && recoveryState.active && !recoveryRetry ? "A previous checkout needs to be checked before placing another order." : "") || (!basketReady ? "Loading current prices. Please wait or refresh if prices cannot be loaded." : "")}
       pendingReference={pendingReference}
       basketNotice={basketNotice}

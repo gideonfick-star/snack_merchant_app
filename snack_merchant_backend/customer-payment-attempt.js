@@ -9,7 +9,7 @@ function decision(order, attempt) {
 }
 function result(order,attempt){return {orderNumber:order.order_number,totalAmount:Number(order.total_amount),state:decision(order,attempt)};}
 // Lock the order before inspecting or allocating an attempt. No gateway call in this module.
-async function paymentAttempt(pool,secret,allocate=false){
+async function paymentAttempt(pool,secret,allocate=false,buildLink){
   const hash=submissionHash(secret);
   const client=await pool.connect();
   try{
@@ -21,8 +21,9 @@ async function paymentAttempt(pool,secret,allocate=false){
     if(allocate&&value.state==='READY'){
       const cents=Math.round(Number(order.total_amount)*100);
       if(!Number.isSafeInteger(cents)||cents<=0)throw new Error('Invalid saved order amount');
+      const paymentUrl=buildLink?buildLink(order):undefined;
       await client.query('INSERT INTO public.customer_payment_attempts (order_id, amount_cents) VALUES ($1,$2)',[order.id,cents]);
-      value={...value,state:'PENDING',allocated:true};
+      value={...value,state:'PENDING',allocated:true,...(paymentUrl?{paymentUrl}:{})};
     }
     await client.query('COMMIT');return value;
   }catch(e){try{await client.query('ROLLBACK');}catch{}throw e;}finally{client.release();}

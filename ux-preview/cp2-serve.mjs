@@ -5,9 +5,10 @@ import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);
 const {insertCustomerOrder,recoverCustomerOrder,submissionHash}=require('../snack_merchant_backend/customer-order-recovery.js');
 // RAM-only fixture: no database clients, email or payment adapters.
-const rows=new Map(), interrupted=new Set(), paymentAttempts=new Map();
-const {decision,result}=require('../snack_merchant_backend/customer-payment-attempt.js');let nextId=1;
-const fakePool={async query(sql,args){if(sql.startsWith('SELECT'))return {rows:rows.has(args[0])?[rows.get(args[0])]:[]};if(!sql.includes('ON CONFLICT (checkout_submission_hash) DO NOTHING'))throw Error('Unexpected fixture query');if(rows.has(args[14]))return {rows:[]};const row={id:nextId++,order_number:'TEST-RECOVERY-'+nextId,order_type:args[4],total_amount:args[8],delivery_fee:args[9],payment_method:args[10],order_status:args[12],payment_status:args[13],checkout_request_hash:args[15]};rows.set(args[14],row);return {rows:[row]};}};
+const rows=new Map(), interrupted=new Set(), paymentAttempts=new Map(), beforePayment=new Set();
+const {decision,result}=require('../snack_merchant_backend/customer-payment-attempt.js');const {buildPaymentUrl}=require('../snack_merchant_backend/customer-payfast-gateway.js');
+const dummyGateway={PAYFAST_URL:'https://sandbox.payfast.co.za/eng/process',APP_URL:'https://example.invalid',BACKEND_URL:'https://example.invalid',PAYFAST_MERCHANT_ID:'TEST_ONLY',PAYFAST_MERCHANT_KEY:'TEST_ONLY',PAYFAST_PASSPHRASE:'TEST_ONLY'};let nextId=1;
+const fakePool={async query(sql,args){if(sql.startsWith('SELECT'))return {rows:rows.has(args[0])?[rows.get(args[0])]:[]};if(!sql.includes('ON CONFLICT (checkout_submission_hash) DO NOTHING'))throw Error('Unexpected fixture query');if(rows.has(args[14]))return {rows:[]};const row={id:nextId++,customer_name:args[1],order_number:'TEST-RECOVERY-'+nextId,order_type:args[4],total_amount:args[8],delivery_fee:args[9],payment_method:args[10],order_status:args[12],payment_status:args[13],checkout_request_hash:args[15]};rows.set(args[14],row);return {rows:[row]};}};
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -66,6 +67,10 @@ const server = http.createServer((req,res)=>{
         const order=rows.get(hash);if(!order)return json(res,{success:false,error:'No saved fixture order'},404);
         let attempt=paymentAttempts.get(hash);let allocated=false;
         if(pathname==='/orders/fixture-payment-start'&&decision(order,attempt)==='READY'){
+          if(order.customer_name==='PAYFAST BEFORE START TEST'&&!beforePayment.has(hash)){beforePayment.add(hash);return json(res,{success:false,error:'Simulated interruption before allocation'},503);}
+          // Exercise the real signing helper with fictitious configuration; never return a gateway URL.
+          const signed=new URL(buildPaymentUrl(order,dummyGateway));
+          if(signed.searchParams.get('m_payment_id')!==order.order_number)throw Error('Fixture payment reference mismatch');
           attempt={amount_cents:Math.round(Number(order.total_amount)*100)};paymentAttempts.set(hash,attempt);allocated=true;
         }
         return json(res,{success:true,status:{...result(order,attempt),allocated},fixture:true});
