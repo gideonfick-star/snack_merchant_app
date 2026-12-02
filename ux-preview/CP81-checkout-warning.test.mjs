@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
+const shop=fs.readFileSync(new URL('../src/CustomerShopping.jsx',import.meta.url),'utf8');
+const checkout=fs.readFileSync(new URL('../src/CustomerCheckout.jsx',import.meta.url),'utf8');
+const expr=app.match(/\bblocked=\{(.*?)\}\s*pendingReference=/s)[1];
+const blocked=new Function('RECOVERY_ENABLED','staleCheckout','checkoutBlocked','recoveryState','recoveryRetry','checkoutBusy','basketReady',`return (${expr})`);
+const warning=(busy,active=true,retry=false,stale=false,storageError=false,other='')=>blocked(true,stale,other,{active:active?{token:'pending'}:null,storageError},retry,busy,true);
+test('normal in-flight checkout does not show previous checkout warning',()=>assert.equal(warning(true),''));
+test('interrupted checkout still shows warning when submission finishes',()=>assert.match(warning(false),/previous checkout/));
+test('confirmed checkout and authorised retry do not show warning',()=>{assert.equal(warning(false,false),'');assert.equal(warning(false,true,true),'');});
+test('stale checkout, storage failure and other blockers remain visible while busy',()=>{assert.match(warning(true,true,false,true),/another tab/);assert.match(warning(true,true,false,false,true),/could not be read/);assert.equal(warning(true,true,false,false,false,'Other blocker'),'Other blocker');});
+test('recovery panel hidden while busy; submit and basket controls still disabled',()=>{assert.match(shop,/recoveryEnabled&&recoveryState\?\.active&&!busy&&<section/);assert.equal((shop.match(/disabled=\{busy\|\|!!blocked\} onClick=\{startCheckout\}/g)||[]).length,2);assert.match(shop,/function startCheckout\(\)\{if\(busy\|\|blocked/);assert.match(checkout,/disabled=\{busy\|\|!!blocked\} onClick=\{confirm\}/);assert.match(app,/if\(current.active&&!recoveryRetry\)throw/);});

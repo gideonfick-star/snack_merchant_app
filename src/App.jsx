@@ -4616,7 +4616,7 @@ ${data.get("eventDetails")}
       onRecovery={checkRecoveredOrder}
       paymentReadyToken={paymentReadyToken}
       onContinuePayment={continueRecoveredPayment}
-      blocked={(RECOVERY_ENABLED && staleCheckout ? "Checkout changed in another tab. Refresh this page before continuing." : "") || checkoutBlocked || (RECOVERY_ENABLED && recoveryState.storageError ? "Saved checkout information could not be read. Contact us before placing an order." : "") || (RECOVERY_ENABLED && recoveryState.active && !recoveryRetry ? "A previous checkout needs to be checked before placing another order." : "") || (!basketReady ? "Loading current prices. Please wait or refresh if prices cannot be loaded." : "")}
+      blocked={(RECOVERY_ENABLED && staleCheckout ? "Checkout changed in another tab. Refresh this page before continuing." : "") || checkoutBlocked || (RECOVERY_ENABLED && recoveryState.storageError ? "Saved checkout information could not be read. Contact us before placing an order." : "") || (RECOVERY_ENABLED && recoveryState.active && !recoveryRetry && !checkoutBusy ? "A previous checkout needs to be checked before placing another order." : "") || (!basketReady ? "Loading current prices. Please wait or refresh if prices cannot be loaded." : "")}
       pendingReference={pendingReference}
       basketNotice={basketNotice}
       clearNotice={() => setBasketNotice("")}
