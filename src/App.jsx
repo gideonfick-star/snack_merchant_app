@@ -764,6 +764,54 @@ const [isAdmin, setIsAdmin] = useState(false);
 const [adminAuthBusy, setAdminAuthBusy] = useState(false);
 const [adminSessionReady, setAdminSessionReady] = useState(false);
 
+// The UI must never remain in Admin mode after the authenticated session expires.
+// A rejected mutation is not automatically retried: the administrator reviews it again.
+useEffect(() => {
+  if (!isAdmin || ISOLATED_INTEGRATION) return;
+  let active = true;
+  let expired = false;
+  let checking = false;
+  const endExpiredSession = () => {
+    if (!active || expired) return;
+    expired = true;
+    setIsAdmin(false);
+    setAdminPinInput("");
+    setShowAdminPinModal(true);
+    showNotification("Your Admin session has ended. Enter your PIN again, then retry the action if needed.", "warning", "Admin Session Ended");
+  };
+  const checkSession = async () => {
+    if (!active || expired || checking) return;
+    checking = true;
+    try {
+      const response = await fetch(`${ADMIN_API_BASE_URL}/admin-auth/session`, {
+        credentials: "include", cache: "no-store"
+      });
+      if (response.status === 401) endExpiredSession();
+      else if (response.ok && (await response.json()).authenticated === false) endExpiredSession();
+    } catch {
+      // A connection failure is not proof that the session has expired.
+    } finally { checking = false; }
+  };
+  const interceptor = axios.interceptors.response.use(response => response, error => {
+    if (String(error.config?.url || "").startsWith(`${ADMIN_API_BASE_URL}/`) && error.response?.status === 401) {
+      endExpiredSession();
+    }
+    return Promise.reject(error);
+  });
+  const timer = window.setInterval(checkSession, 60000);
+  window.addEventListener("focus", checkSession);
+  const visibility = () => { if (document.visibilityState === "visible") checkSession(); };
+  document.addEventListener("visibilitychange", visibility);
+  return () => {
+    active = false;
+    window.clearInterval(timer);
+    window.removeEventListener("focus", checkSession);
+    document.removeEventListener("visibilitychange", visibility);
+    axios.interceptors.response.eject(interceptor);
+  };
+}, [isAdmin]);
+
+
 const loginAdministrator = async (pin) => {
   if (!adminSessionReady || adminAuthBusy) {
     showNotification(
@@ -978,6 +1026,7 @@ const changeClearanceOrderStatus = async (order, nextStatus) => {
       "Order Status Updated"
     );
   } catch (err) {
+    if (!ISOLATED_INTEGRATION && err.response?.status === 401) return;
     showNotification(
       err.response?.data?.error ||
         err.message ||
@@ -5748,12 +5797,24 @@ if (
 }
     await loadOrders();
 
+    if ((confirmEFT || confirmSpecialEFT) && response.data?.stockSync?.status === "MANUAL_REVIEW") {
+      showNotification(
+        `Order ${order.order_number} is Paid, but Stock Control requires manual review. Do not recreate the sale or deduct stock again.`,
+        "warning", "Paid — Stock Review Required"
+      );
+      return;
+    }
+    if ((confirmEFT || confirmSpecialEFT) && response.data?.stockSync?.status === "SUPPLIER_FULFILMENT") {
+      showNotification(`Order ${order.order_number} is Paid. Stock Control indicates supplier fulfilment.`, "info", "Paid — Supplier Fulfilment");
+      return;
+    }
     showNotification(
       `Order ${order.order_number} successfully updated to ${newOrderStatus}.`,
       "success",
       "Order Status Updated"
     );
   } catch (err) {
+    if (!ISOLATED_INTEGRATION && err.response?.status === 401) return;
     showNotification(
       err.response?.data?.error ||
         err.message ||

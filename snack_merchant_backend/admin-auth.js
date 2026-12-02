@@ -4,7 +4,8 @@ const express = require("express");
 const router = express.Router();
 
 const COOKIE_NAME = "tsm_admin_session";
-const SESSION_MS = 15 * 60 * 1000;
+// A working-day session; PIN authentication and explicit logout remain required.
+const SESSION_MS = 12 * 60 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MS = 15 * 60 * 1000;
 

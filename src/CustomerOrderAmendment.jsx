@@ -59,7 +59,7 @@ export default function CustomerOrderAmendment({order,apiBase,onSaved}){
  }
  const terminal=['Closed','Cancelled','Dispatched','Collected','Delivered','Collected / Dispatched','Payment Failed'].includes(order.order_status);
  return <div className="tsm-amend-actions">
-  {!terminal&&!order.is_clearance&&<button type="button" className="copy-confirmation-btn" onClick={()=>open('edit')}>Edit Order</button>}
+  {!terminal&&!order.is_clearance&&order.payment_status==='Unpaid'&&<button type="button" className="copy-confirmation-btn" onClick={()=>open('edit')}>Edit Order</button>}
   {Number(order.revision_number)>0&&<button type="button" className="copy-confirmation-btn" onClick={()=>open('history')}>Amendment History · Rev {order.revision_number}</button>}
   <dialog ref={dialog} className="tsm-amend-dialog" aria-label={`${mode==='edit'?'Edit order':'Amendment history'} ${order.order_number}`} onCancel={e=>{e.preventDefault();close();}}>
    <div className="tsm-amend-heading"><div><h2>{mode==='edit'?'Edit Order':'Amendment History'}</h2><p>{order.order_number}</p></div><button type="button" aria-label="Close" onClick={close} disabled={saving}>×</button></div>
