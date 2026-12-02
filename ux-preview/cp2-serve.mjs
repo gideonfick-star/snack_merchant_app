@@ -8,7 +8,9 @@ const {insertCustomerOrder,recoverCustomerOrder,submissionHash}=require('../snac
 const rows=new Map(), interrupted=new Set(), paymentAttempts=new Map(), beforePayment=new Set();
 const {decision,result}=require('../snack_merchant_backend/customer-payment-attempt.js');const {buildPaymentUrl}=require('../snack_merchant_backend/customer-payfast-gateway.js');
 const dummyGateway={PAYFAST_URL:'https://sandbox.payfast.co.za/eng/process',APP_URL:'https://example.invalid',BACKEND_URL:'https://example.invalid',PAYFAST_MERCHANT_ID:'TEST_ONLY',PAYFAST_MERCHANT_KEY:'TEST_ONLY',PAYFAST_PASSPHRASE:'TEST_ONLY'};let nextId=1;
-const fakePool={async query(sql,args){if(sql.startsWith('SELECT'))return {rows:rows.has(args[0])?[rows.get(args[0])]:[]};if(!sql.includes('ON CONFLICT (checkout_submission_hash) DO NOTHING'))throw Error('Unexpected fixture query');if(rows.has(args[14]))return {rows:[]};const row={id:nextId++,customer_name:args[1],order_number:'TEST-RECOVERY-'+nextId,order_type:args[4],total_amount:args[8],delivery_fee:args[9],payment_method:args[10],order_status:args[12],payment_status:args[13],checkout_request_hash:args[15]};rows.set(args[14],row);return {rows:[row]};}};
+const fakePool={async query(sql,args){if(sql.startsWith('SELECT'))return {rows:rows.has(args[0])?[rows.get(args[0])]:[]};if(!sql.includes('ON CONFLICT (checkout_submission_hash) DO NOTHING'))throw Error('Unexpected fixture query');if(rows.has(args[14]))return {rows:[]};const row={id:nextId++,customer_name:args[1],customer_email:args[3],created_at:new Date().toISOString(),order_number:'TEST-RECOVERY-'+nextId,order_type:args[4],total_amount:args[8],delivery_fee:args[9],payment_method:args[10],order_status:args[12],payment_status:args[13],checkout_request_hash:args[15]};rows.set(args[14],row);return {rows:[row]};}};
+const {makeHistoryService,memoryStore}=require('../snack_merchant_backend/customer-order-history.js');
+const historyService=makeHistoryService({store:memoryStore(()=>[...rows.values()]),key:'a'.repeat(64),send:async(_email,code)=>console.log('LOCAL TEST verification code:',code)});
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -57,6 +59,13 @@ const server = http.createServer((req,res)=>{
     req.on('data',c=>{size+=c.length;if(size>4096)tooBig=true;else chunks.push(c);});
     req.on('end',()=>{if(tooBig)return json(res,{error:'Body too large'},413);try{const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));return body.pin==='000000'?json(res,{authenticated:true,fixture:true}):json(res,{authenticated:false,fixture:true},401);}catch{return json(res,{authenticated:false},400);}});
     return;
+  }
+  if(req.method==='POST'&&['/orders/history/request','/orders/history/verify'].includes(pathname)){
+    let chunks=[],size=0;req.on('data',c=>{size+=c.length;if(size<=4096)chunks.push(c)});
+    req.on('end',async()=>{try{if(size>4096)return json(res,{error:'Body too large'},413);const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      if(pathname.endsWith('/request')){const out=await historyService.request(body.email);if(out.invalid)return json(res,{error:'Enter a valid email address.'},400);if(out.limited)return json(res,{error:'Please wait before requesting another code.'},429);return json(res,{success:true,challenge:out.challenge,fixture:true});}
+      const orders=await historyService.verify(body.email,body.challenge,body.code);return orders===null?json(res,{error:'Code invalid, expired or already used.'},400):json(res,{success:true,orders,fixture:true});
+    }catch{return json(res,{error:'Fixture history unavailable'},400);}});return;
   }
   if(req.method==='POST'&&['/orders','/orders/recover-checkout','/orders/checkout-payment-status','/orders/fixture-payment-start'].includes(pathname)){
     let chunks=[],size=0;req.on('data',c=>{size+=c.length;if(size<=262144)chunks.push(c)});

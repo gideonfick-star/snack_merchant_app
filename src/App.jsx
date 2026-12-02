@@ -4583,6 +4583,8 @@ ${data.get("eventDetails")}
       onComplete={submitCustomerCheckout}
       busy={checkoutBusy}
       recoveryEnabled={RECOVERY_ENABLED}
+      historyEnabled={ISOLATED_INTEGRATION || import.meta.env.VITE_CUSTOMER_ORDER_HISTORY_ENABLED === "true"}
+      historyApiBase={API_BASE_URL}
       recoveryState={recoveryState}
       recoveryMessage={recoveryMessage}
       onRecovery={checkRecoveredOrder}

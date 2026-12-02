@@ -1466,6 +1466,32 @@ app.post("/orders/checkout-payment-status", async (req, res) => {
   } catch(err){return res.status(err.status===400?400:503).json({success:false,error:"Payment status unavailable."});}
 });
 
+// CP44: optional, read-only email-verified history. Independent release gate.
+const {makeHistoryService,postgresStore}=require('./customer-order-history');
+function orderHistoryService(){
+  return makeHistoryService({store:postgresStore(pool),key:process.env.CUSTOMER_ORDER_HISTORY_SECRET,
+    send:async(email,code)=>{
+      const {error}=await resend.emails.send({from:'The Snack Merchant <orders@thesnackmerchant.co.za>',to:[email],subject:'Your My Orders verification code',text:`Your verification code is ${code}. It expires in 10 minutes. If you did not request it, ignore this email.`});
+      if(error)throw Error('Verification email not delivered');
+    }});
+}
+for(const operation of ['request','verify'])app.post(`/orders/history/${operation}`,async(req,res)=>{
+  res.set('Cache-Control','no-store');
+  if(process.env.CUSTOMER_ORDER_HISTORY_ENABLED!=='true')return res.status(503).json({success:false,error:'Email verification is not enabled.'});
+  try{
+    const service=orderHistoryService();
+    if(operation==='request'){
+      const out=await service.request(req.body?.email);
+      if(out.invalid)return res.status(400).json({success:false,error:'Enter a valid email address.'});
+      if(out.limited)return res.status(429).json({success:false,error:'Please wait before requesting another code.'});
+      return res.json({success:true,challenge:out.challenge});
+    }
+    const orders=await service.verify(req.body?.email,req.body?.challenge,req.body?.code);
+    if(orders===null)return res.status(400).json({success:false,error:'Code invalid, expired or already used. Check the code or request a new one.'});
+    return res.json({success:true,orders});
+  }catch{return res.status(503).json({success:false,error:'Order history temporarily unavailable.'});}
+});
+
 app.post("/orders/recover-checkout", async (req, res) => {
   res.set("Cache-Control", "no-store");
   if (process.env.CUSTOMER_CHECKOUT_RECOVERY_ENABLED !== "true") {
