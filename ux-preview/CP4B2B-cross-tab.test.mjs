@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {withCheckoutLock,assertRecoverySnapshot} from '../src/customer-recovery-client.mjs';
+function locks(){let busy=false;return {async request(name,opts,fn){assert.equal(opts.mode,'exclusive');assert.equal(opts.ifAvailable,true);if(busy)return fn(null);busy=true;try{return await fn({name});}finally{busy=false;}}};}
+test('exclusive lock rejects overlapping submission and releases after completion',async()=>{const l=locks();let release;let count=0;const first=withCheckoutLock(l,'fixture',async()=>{count++;await new Promise(r=>release=r);});await assert.rejects(withCheckoutLock(l,'fixture',()=>count++),/another tab/);release();await first;assert.equal(count,1);await withCheckoutLock(l,'fixture',()=>count++);assert.equal(count,2);});
+test('missing Web Locks fails closed without executing submission',async()=>{let executed=false;await assert.rejects(withCheckoutLock(undefined,'fixture',()=>executed=true),/unavailable/);assert.equal(executed,false);});
+test('stale snapshot cannot submit even after first tab completed',()=>{let current=null;const storage={getItem:()=>current};assertRecoverySnapshot(storage,'fixture',null);current='completed-order';assert.throws(()=>assertRecoverySnapshot(storage,'fixture',null),/Refresh/);assertRecoverySnapshot(storage,'fixture',current);});
+test('failed operation releases lock for subsequent recovery',async()=>{const l=locks();await assert.rejects(withCheckoutLock(l,'fixture',()=>{throw Error('interrupted');}),/interrupted/);assert.equal(await withCheckoutLock(l,'fixture',()=>42),42);});

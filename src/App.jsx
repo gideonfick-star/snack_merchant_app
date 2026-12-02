@@ -7,6 +7,8 @@ import autoTable from "jspdf-autotable";
 import ReactGA from "react-ga4";
 import Quotations from "./Quotations";
 import CustomerShopping from "./CustomerShopping.jsx";
+import { recoveryKey, readRecovery, beginRecovery, recordRecovery, finishRecovery, basketIdentity, recoveryRequest, paymentGuidance, withCheckoutLock, assertRecoverySnapshot } from "./customer-recovery-client.mjs";
+import { persistedPaymentMethod, paymentReturnNotice } from "./customer-payment-integrity.mjs";
 import { BASKET_KEY, saveBasket, recoverCart, reconcileCart, deliveryQuote } from "./customer-checkout-model.mjs";
 
 
@@ -29,6 +31,8 @@ const DELIVERY_TIERS = [
 const DELIVERY_METHOD = "PUDO Delivery";
 // Explicit isolated CP integration build uses only the local fixture server.
 const ISOLATED_INTEGRATION = import.meta.env.MODE === "ux-integration";
+// Keep production recovery disabled until the backend/migration and gateway are verified.
+const RECOVERY_ENABLED = ISOLATED_INTEGRATION;
 if (ISOLATED_INTEGRATION && !["localhost", "127.0.0.1"].includes(window.location.hostname)) {
   throw new Error("The isolated integration build must only run on loopback.");
 }
@@ -2130,6 +2134,27 @@ useEffect(() => {
   const [basketNotice, setBasketNotice] = useState("");
   const submissionLock = useRef(false);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const recoveryStorageKey = recoveryKey(ISOLATED_INTEGRATION);
+  const [recoveryState, setRecoveryState] = useState(() => {
+    if (!RECOVERY_ENABLED) return {active:null,recent:[]};
+    try { return readRecovery(localStorage,recoveryStorageKey); }
+    catch { return {active:null,recent:[],storageError:true}; }
+  });
+  const recoverySnapshot = useRef(null);
+  const [staleCheckout, setStaleCheckout] = useState(false);
+  useEffect(()=>{if(RECOVERY_ENABLED){try{recoverySnapshot.current=localStorage.getItem(recoveryStorageKey);}catch{setStaleCheckout(true);}}},[]);
+  const [recoveryRetry, setRecoveryRetry] = useState(false);
+  const [recoveryMessage, setRecoveryMessage] = useState("");
+  const recoveryAutoChecked = useRef(false);
+  useEffect(() => {
+    if (!RECOVERY_ENABLED) return;
+    const sync = e => { if(e.key===recoveryStorageKey||e.key===null){
+      try {setRecoveryState(readRecovery(localStorage,recoveryStorageKey));setRecoveryRetry(false);if(localStorage.getItem(recoveryStorageKey)!==recoverySnapshot.current)setStaleCheckout(true);}
+      catch {setRecoveryState({active:null,recent:[],storageError:true});}
+    }};
+    window.addEventListener('storage',sync);return ()=>window.removeEventListener('storage',sync);
+  },[recoveryStorageKey]);
+
   const [pendingReference, setPendingReference] = useState(() => {
     try { return ISOLATED_INTEGRATION ? "" : localStorage.getItem("tsm-pending-order-reference") || ""; } catch { return ""; }
   });
@@ -2594,52 +2619,19 @@ useEffect(() => {
   });
 }, []);
 useEffect(() => {
-  if (ISOLATED_INTEGRATION) return;
-  if (window.location.pathname === "/payment-success") {
-    localStorage.removeItem("pendingPayfastOrderId");
-    localStorage.removeItem("tsm-pending-order-reference");
-    setPendingReference("");
-    setCheckoutBlocked("");
-    setOrderSuccessType("payfast");
-    setShowOrderSuccess(true);
-    window.history.replaceState({}, "", "/");
+  // Payment return URLs are navigation signals, never payment evidence.
+  // Keep pending markers until a future authenticated/status-checked recovery flow resolves them.
+  // Fixture mode can review the notification, but must never read or change production storage.
+  let reference = "";
+  if (!ISOLATED_INTEGRATION) {
+    try { reference = localStorage.getItem("tsm-pending-order-reference") || ""; } catch {}
   }
-
-  if (window.location.pathname === "/payment-cancelled") {
-  const pendingOrderId = localStorage.getItem("pendingPayfastOrderId");
-
-  if (pendingOrderId) {
-    fetch(`${API_BASE_URL}/orders/${pendingOrderId}/status`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        paymentStatus: "Cancelled",
-        orderStatus: "Cancelled",
-      }),
-    })
-      .then((response) => {
-        if (!response.ok) throw new Error("Order cancellation was not confirmed");
-        localStorage.removeItem("pendingPayfastOrderId");
-        localStorage.removeItem("tsm-pending-order-reference");
-        setPendingReference("");
-        setCheckoutBlocked("");
-        loadOrders();
-      })
-      .catch((error) => {
-        console.error("Failed to mark PayFast order as cancelled:", error);
-      });
-  }
-
-  showNotification(
-  "Payment was not completed. No payment was received. Please place your order again or choose EFT.",
-  "warning",
-  "Payment Cancelled"
-);
-}
-  }
-, []);
+  const notice = paymentReturnNotice(window.location.pathname, reference, ISOLATED_INTEGRATION);
+  if (!notice) return;
+  setShowShop(true);
+  showNotification(notice.message, notice.type, notice.title);
+  window.history.replaceState({}, "", "/");
+}, []);
 
 const generatePayFastLinkForOrder = async (order) => {
   try {
@@ -3388,10 +3380,17 @@ return cartProduct;
     setBasketReady(true);
   }, [pricingReady, productOptions, basketKey]);
   useEffect(() => {
-    if (!basketReady) return;
-    try { if (cart.length) localStorage.setItem(basketKey, saveBasket(cart,basketTimestamp.current || Date.now())); else localStorage.removeItem(basketKey); }
-    catch { /* Basket remains usable in memory if browser storage is unavailable. */ }
-  }, [cart,basketReady,basketKey]);
+    if (!basketReady || (RECOVERY_ENABLED && staleCheckout)) return;
+    const persist=()=>{if(cart.length)localStorage.setItem(basketKey,saveBasket(cart,basketTimestamp.current || Date.now()));else localStorage.removeItem(basketKey);};
+    if(!RECOVERY_ENABLED){try{persist();}catch{}return;}
+    let cancelled=false;const expected=recoverySnapshot.current;
+    if(!navigator.locks?.request){setStaleCheckout(true);return;}
+    navigator.locks.request(recoveryStorageKey+'-exclusive',{mode:'exclusive'},()=>{
+      if(cancelled)return;
+      assertRecoverySnapshot(localStorage,recoveryStorageKey,expected);persist();
+    }).catch(()=>{if(!cancelled)setStaleCheckout(true);});
+    return ()=>{cancelled=true;};
+  }, [cart,basketReady,basketKey,staleCheckout]);
   useEffect(() => {
     if (!basketReady) return;
     setCart(old => {
@@ -3400,13 +3399,16 @@ return cartProduct;
     });
   }, [productOptions,basketReady]);
   const changeCustomerQuantity = (id,qty) => {
-    if (submissionLock.current || !Number.isInteger(qty) || qty<0 || qty>999) return;
+    if (submissionLock.current || (RECOVERY_ENABLED && (staleCheckout || recoveryState.active)) || !Number.isInteger(qty) || qty<0 || qty>999) return;
     basketTimestamp.current=Date.now();
     setCart(old=>old.map(l=>l.id===id?{...l,qty}:l).filter(l=>l.qty>0));
+    // Removing the final packet abandons this unsubmitted checkout.
+    if (qty === 0 && cart.length === 1 && cart[0].id === id) resetCheckoutForm();
   };
   const clearSavedCustomerBasket = () => {
     try { localStorage.removeItem(basketKey); } catch {}
     setCart([]);
+    setBasketNotice("");
   };
   const filteredProducts = useMemo(() => {
   return productOptions.filter((item) => {
@@ -3452,7 +3454,8 @@ const groupedProducts = useMemo(() => {
   return Object.values(groups);
 }, [filteredProducts, productImages]);
 const cancelCurrentOrder = () => {
-  clearSavedCustomerBasket();
+  if (RECOVERY_ENABLED && (submissionLock.current || staleCheckout || recoveryState.active)) { showNotification("Check the previous submitted order before clearing its basket.","warning","Order recovery"); return; }
+  if(RECOVERY_ENABLED){setCart([]);setBasketNotice("");}else clearSavedCustomerBasket();
 
   setCustomer({
     name: "",
@@ -4282,10 +4285,7 @@ const gaClientId = localStorage.getItem("ga_client_id") || null;
     customerPhone: customer.phone,
     customerEmail: customer.email,
     orderType: customer.orderType,
-    paymentMethod:
-    customer.orderType === "Collection"
-    ? "Pending after stock confirmation"
-    : paymentMethod,
+    paymentMethod: persistedPaymentMethod(customer.orderType, paymentMethod),
     deliveryAddress: customer.address,
     customerNotes: customer.notes,
     items: cart,
@@ -4334,7 +4334,7 @@ const validateOrderDetails = () => {
 
 
 const resetCheckoutForm = () => {
-  clearSavedCustomerBasket();
+  if(!RECOVERY_ENABLED)clearSavedCustomerBasket();
   setCustomer({
     name: "",
     phone: "",
@@ -4348,6 +4348,51 @@ const resetCheckoutForm = () => {
   setShowEftConfirm(false);
 };
 
+const refreshRecoveryState = () => {recoverySnapshot.current=localStorage.getItem(recoveryStorageKey);setRecoveryState(readRecovery(localStorage,recoveryStorageKey));};
+const acceptRecoveredOrder = (entry, order) => {
+  const saved = recordRecovery(localStorage,recoveryStorageKey,entry,order);
+  // Never clear an unrelated basket, including one modified in another tab.
+  if (basketIdentity(cart) === entry.basket) {
+    const sharedIdentity=basketIdentity(recoverCart(localStorage.getItem(basketKey),productOptions,makeCustomerCartLine).lines);
+    if(sharedIdentity===entry.basket){
+      clearSavedCustomerBasket();
+      resetCheckoutForm();
+    }
+    else {setStaleCheckout(true);setBasketNotice("");}
+  }
+  finishRecovery(localStorage,recoveryStorageKey,saved);
+  refreshRecoveryState();setRecoveryRetry(false);
+  setRecoveryMessage(`Order ${order.order_number} saved. ${paymentGuidance(order)}`);
+};
+const checkRecoveredOrder = async (entry = null) => {
+  if (!RECOVERY_ENABLED || submissionLock.current || !basketReady) return;
+  if(staleCheckout){showNotification("Refresh this page to continue with the latest checkout information.","warning","Checkout updated");return;}
+  submissionLock.current=true;setCheckoutBusy(true);
+  try {
+    await withCheckoutLock(navigator.locks,recoveryStorageKey,async()=>{
+    assertRecoverySnapshot(localStorage,recoveryStorageKey,recoverySnapshot.current);
+    const state=readRecovery(localStorage,recoveryStorageKey);
+    const target=entry || state.active;
+    if(!target)return;
+    const active=state.active?.token===target.token;
+    const order=await recoveryRequest(API_BASE_URL,target.token);
+    if(!order){
+      if(active){setRecoveryRetry(true);setRecoveryMessage("No saved order found yet. If you retry, use the original checkout and re-enter the same details. The same submission reference will be reused.");}
+      else setRecoveryMessage("This saved order could not be found. Contact us before paying again.");
+      return;
+    }
+    if(active)acceptRecoveredOrder(target,order);
+    else setRecoveryMessage(`Order ${order.order_number}: ${order.order_status} / ${order.payment_status}. ${paymentGuidance(order)}`);
+    showNotification(`Order ${order.order_number}. ${paymentGuidance(order)}`,"info","Order status checked");
+    });
+  }catch(error){setRecoveryMessage(error.message||"Order recovery is temporarily unavailable. Please check again.");}
+  finally{submissionLock.current=false;setCheckoutBusy(false);}
+};
+useEffect(()=>{
+  if(!RECOVERY_ENABLED||!showShop||!basketReady||!recoveryState.active||recoveryAutoChecked.current)return;
+  recoveryAutoChecked.current=true;void checkRecoveredOrder();
+},[showShop,basketReady,recoveryState.active?.token]);
+
 const saveOrderOnly = async () => {
   if (!validateOrderDetails()) {
     throw new Error("Order validation failed");
@@ -4357,6 +4402,18 @@ const saveOrderOnly = async () => {
   if (ISOLATED_INTEGRATION) {
     const expectedStatus = payload.orderType === "Collection" ? "Pending Stock Confirmation" : "Awaiting Payment";
     if (payload.orderStatus !== expectedStatus || payload.paymentStatus !== expectedStatus || payload.items.length !== cart.length || payload.totalAmount !== productTotal + deliveryFee || (payload.orderType === "Collection" && (payload.deliveryFee !== 0 || payload.paymentMethod !== "Pending after stock confirmation"))) throw new Error("Test order payload failed validation");
+    if (customer.orderType === "Delivery" && paymentMethod === "Pay Online" && payload.paymentMethod !== "PayFast") throw new Error("Test payment method failed validation");
+    if (RECOVERY_ENABLED) {
+      const entry=beginRecovery(localStorage,recoveryStorageKey,cart);
+      refreshRecoveryState();setRecoveryRetry(false);
+      try {
+        const order=await recoveryRequest(API_BASE_URL,entry.token,payload);
+        acceptRecoveredOrder(entry,order);return order;
+      } catch(error) {
+        setRecoveryMessage("The order response was interrupted. Use Check previous order before submitting again.");
+        throw error;
+      }
+    }
     return { id: "fixture-only", order_number: "TEST-" + Date.now() };
   }
   // Re-read current pricing before submitting. Changed totals require a fresh customer review.
@@ -4440,7 +4497,7 @@ const submitEftOrder = async () => {
 });
     const savedOrder = await saveOrderOnly();
 
-if (ISOLATED_INTEGRATION) clearSavedCustomerBasket();
+if (ISOLATED_INTEGRATION && !RECOVERY_ENABLED) clearSavedCustomerBasket();
 setOrderSuccessNumber(savedOrder.order_number);
 
 setOrderSuccessType(
@@ -4451,9 +4508,9 @@ setOrderSuccessType(
   } catch (error) {
     console.error("EFT order error:", error);
     showNotification(
-  error.message || "Order could not be confirmed. Please contact us before retrying.",
-  "error",
-  "Order Save Failed"
+  "We could not confirm whether your order was saved. " + (RECOVERY_ENABLED ? "Please use Check previous order before submitting your order again." : "Please contact us before retrying."),
+  "warning",
+  "Order confirmation interrupted"
 );
   }
 };
@@ -4474,7 +4531,7 @@ const payWithPayFast = async () => {
 
     const savedOrder = await saveOrderOnly();
     if (ISOLATED_INTEGRATION) {
-      clearSavedCustomerBasket();
+      if(!RECOVERY_ENABLED)clearSavedCustomerBasket();
       setOrderSuccessNumber(savedOrder.order_number);
       setOrderSuccessType("fixture-payfast");
       setShowOrderSuccess(true);
@@ -4505,23 +4562,37 @@ const payWithPayFast = async () => {
   } catch (error) {
     console.error("PayFast error:", error);
     showNotification(
-  "Payment could not be started. If the order was saved, contact us for the existing order before trying again.",
-  "error",
-  "Payment Error"
+  RECOVERY_ENABLED ? "We could not confirm whether your order was saved. Please use Check previous order before submitting your order again." : "Payment could not be started. If the order was saved, contact us for the existing order before trying again.",
+  "warning",
+  RECOVERY_ENABLED ? "Order confirmation interrupted" : "Payment Error"
 );
   }
 };
 
 const submitCustomerCheckout = async () => {
-  if (submissionLock.current || checkoutBlocked || !basketReady || !pricingReady || !validateOrderDetails()) return;
+  if (submissionLock.current || staleCheckout || checkoutBlocked || !basketReady || !pricingReady || !validateOrderDetails()) return;
+  if (RECOVERY_ENABLED) {
+    try { const state=readRecovery(localStorage,recoveryStorageKey); if(state.active&&!recoveryRetry)return; }
+    catch {showNotification("Saved checkout recovery could not be read. Contact us before trying again.","warning","Order recovery");return;}
+  }
   if (!ISOLATED_INTEGRATION && (localStorage.getItem("pendingPayfastOrderId") || localStorage.getItem("tsm-order-submission-uncertain"))) {
     setCheckoutBlocked("A previous order may already have been saved. Contact us before placing another order."); return;
   }
   submissionLock.current=true;setCheckoutBusy(true);
   try {
-    if (customer.orderType === "Delivery" && paymentMethod === "Pay Online") await payWithPayFast();
-    else await submitEftOrder();
-  } finally {
+    const submit = async()=>{
+      if(RECOVERY_ENABLED){
+        assertRecoverySnapshot(localStorage,recoveryStorageKey,recoverySnapshot.current);
+        const current=readRecovery(localStorage,recoveryStorageKey);
+        if(current.active&&!recoveryRetry)throw new Error("Check your previous order before submitting again.");
+        if(basketIdentity(recoverCart(localStorage.getItem(basketKey),productOptions,makeCustomerCartLine).lines)!==basketIdentity(cart))throw new Error("Your basket changed in another tab. Refresh before continuing.");
+      }
+      if (customer.orderType === "Delivery" && paymentMethod === "Pay Online") await payWithPayFast();
+      else await submitEftOrder();
+    };
+    if(RECOVERY_ENABLED)await withCheckoutLock(navigator.locks,recoveryStorageKey,submit);else await submit();
+  } catch(error){showNotification(error.message,"warning","Checkout unavailable");}
+  finally {
     if (!ISOLATED_INTEGRATION && (localStorage.getItem("pendingPayfastOrderId") || localStorage.getItem("tsm-order-submission-uncertain"))) setCheckoutBlocked("An order may already have been saved. Please contact us on WhatsApp 068 759 7884 to confirm the existing order before retrying.");
     submissionLock.current=false;setCheckoutBusy(false);
   }
@@ -6613,11 +6684,16 @@ ${data.get("eventDetails")}
       onCancel={cancelCurrentOrder}
       onComplete={submitCustomerCheckout}
       busy={checkoutBusy}
-      blocked={checkoutBlocked || (!basketReady ? "Loading current prices. Please wait or refresh if prices cannot be loaded." : "")}
+      recoveryEnabled={RECOVERY_ENABLED}
+      recoveryState={recoveryState}
+      recoveryMessage={recoveryMessage}
+      onRecovery={checkRecoveredOrder}
+      blocked={(RECOVERY_ENABLED && staleCheckout ? "Checkout changed in another tab. Refresh this page before continuing." : "") || checkoutBlocked || (RECOVERY_ENABLED && recoveryState.storageError ? "Saved checkout information could not be read. Contact us before placing an order." : "") || (RECOVERY_ENABLED && recoveryState.active && !recoveryRetry ? "A previous checkout needs to be checked before placing another order." : "") || (!basketReady ? "Loading current prices. Please wait or refresh if prices cannot be loaded." : "")}
       pendingReference={pendingReference}
       basketNotice={basketNotice}
       clearNotice={() => setBasketNotice("")}
       onAdd={(lines) => {
+        if (RECOVERY_ENABLED && (staleCheckout || recoveryState.active)) {showNotification("Check the previous submitted order before changing its basket.","warning","Order recovery");return false;}
         if (!basketReady || submissionLock.current) { showNotification("Current prices are still loading. Please wait or refresh.", "warning", "Catalogue loading"); return false; }
         const byId = new Map(productOptions.map(item => [item.id, item]));
         const chosen = lines.map(line => ({ item: byId.get(line.id), qty: line.qty }));
@@ -6678,7 +6754,7 @@ ${data.get("eventDetails")}
     <div className="order-success-card">
      <h2>
   {ISOLATED_INTEGRATION ? "Test order completed ✅" : orderSuccessType === "payfast"
-    ? "Payment Received ✅"
+    ? "Payment confirmation pending"
     : orderSuccessType === "collection"
     ? "Collection Request Submitted ✅"
     : "Order Confirmed ✅"}
@@ -6687,10 +6763,10 @@ ${data.get("eventDetails")}
   <><p>Simulation only — no real order, payment, email or stock movement.</p><p>Reference: {orderSuccessNumber}</p><p>{orderSuccessType === "collection" ? "Pending Stock Confirmation" : "Awaiting Payment"}</p></>
 ) : orderSuccessType === "payfast" ? (
   <>
-    <p>Thank you. Your payment has been received successfully.</p>
+    <p>Thank you. We still need to verify your payment.</p>
 
     <p className="order-success-note compact-popup">
-      Your order has been marked as Paid and will now be prepared for collection or dispatch.
+      Your order will be prepared once payment has been confirmed. Please do not pay again until the existing payment has been checked.
     </p>
 
     <p className="order-success-note compact-popup">

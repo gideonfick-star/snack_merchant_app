@@ -1,0 +1,5 @@
+CP4.2B.2C — checkout contact privacy
+Prerequisite: accepted CP4B2B replacement installed.
+Only App.jsx is replaced; two new supporting files. Back up App.jsx before extraction.
+Confirmed recovery of the matching shared basket now resets customer fields and payment defaults. Removing the final line of an unsubmitted basket resets the fields. Existing cancel and ordinary completion resets retained. Unresolved recovery and unrelated baskets are not reset. No changes to persistence, backend, email, Admin, stock, PayFast or feature activation. Browser-controlled autofill is separate and cannot be guaranteed disabled by this patch.
+Verification: 28 automated tests passed in assembled source workspace, including four new source-function tests with stubbed dependencies. Local Vite build and browser acceptance remain required. Test recovery after save with fictional details, then new checkout; test last-line removal and new checkout, ordinary completion and cancellation, unfinished checkout and pre-save interruption. No production SQL or live payment.

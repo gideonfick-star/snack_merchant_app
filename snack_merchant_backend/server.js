@@ -8,6 +8,7 @@ const { Pool } = require("pg");
 const crypto = require("crypto");
 const { Resend } = require("resend");
 const cookieParser = require("cookie-parser");
+const { insertCustomerOrder, recoverCustomerOrder } = require("./customer-order-recovery");
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -1441,6 +1442,21 @@ app.patch("/orders/:id/admin-status", requireAdminAuth, async (req, res) => {
 // Validate promotional prices and available MAIN stock before saving.
 // Create order and promotional reservations in one database transaction.
 // Preserve the existing checkout and paid-order Stock Control sync.
+// Opt-in recovery foundation. Do not enable until migration and CP 4.2B.2 are accepted.
+app.post("/orders/recover-checkout", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  if (process.env.CUSTOMER_CHECKOUT_RECOVERY_ENABLED !== "true") {
+    return res.status(503).json({ success: false, error: "Order recovery is not enabled." });
+  }
+  try {
+    const order = await recoverCustomerOrder(pool, req.body?.checkoutSubmissionToken);
+    if (!order) return res.status(404).json({ success: false, error: "No saved order found for this submission." });
+    return res.json({ success: true, order });
+  } catch (err) {
+    return res.status(err.status === 400 ? 400 : 503).json({ success: false, error: err.status === 400 ? err.message : "Order recovery is temporarily unavailable." });
+  }
+});
+
 app.post("/orders", async (req, res) => {
   let orderClient = null;
   try {
@@ -1457,6 +1473,13 @@ app.post("/orders", async (req, res) => {
       paymentMethod,
       gaClientId,
     } = req.body;
+    const keyedSubmission = Object.prototype.hasOwnProperty.call(req.body, "checkoutSubmissionToken");
+    if (keyedSubmission) {
+      res.set("Cache-Control", "no-store");
+      if (process.env.CUSTOMER_CHECKOUT_RECOVERY_ENABLED !== "true") {
+        return res.status(503).json({ success: false, error: "Checkout recovery is not enabled." });
+      }
+    }
 
     if (!customerName || !customerPhone || !orderType || !items || !totalAmount) {
       return res.status(400).json({
@@ -1573,7 +1596,7 @@ app.post("/orders", async (req, res) => {
     }
         // Mixed checkout: reserve November Specials atomically with order creation.
     const hasNovemberSpecials = specialItems.length > 0;
-    const orderNumber = `SM-${Date.now()}`;
+    let orderNumber = `SM-${Date.now()}`;
 
     let specialQuantities = new Map();
     let liveSpecialAvailable = new Map();
@@ -1638,6 +1661,14 @@ app.post("/orders", async (req, res) => {
       }
     }
 
+    let savedOrder;
+    if (keyedSubmission) {
+      if (hasNovemberSpecials) return res.status(409).json({ success: false, error: "Promotional checkout is not available." });
+      const outcome = await insertCustomerOrder(pool, req.body, req.body.checkoutSubmissionToken);
+      if (!outcome.created) return res.json({ success: true, order: outcome.order, recovered: true });
+      savedOrder = outcome.order;
+      orderNumber = savedOrder.order_number;
+    } else {
     const result = await (orderClient || pool).query(
       `
       INSERT INTO public.orders (
@@ -1673,7 +1704,8 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
       ]
     );
 
-    const savedOrder = result.rows[0];
+    savedOrder = result.rows[0];
+    }
 
     if (hasNovemberSpecials) {
       for (const [id, qty] of specialQuantities) {
@@ -1842,6 +1874,11 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
         console.error('MIXED ORDER ROLLBACK ERROR:', rollbackError);
       }
       orderClient.release();
+    }
+    // Validation/conflict messages are safe; never return database internals for recovery requests.
+    if (Object.prototype.hasOwnProperty.call(req.body || {}, "checkoutSubmissionToken")) {
+      const status = [400,409].includes(err.status) ? err.status : 503;
+      return res.status(status).json({ success: false, error: status === 503 ? "Checkout outcome could not be confirmed. Recover using the original submission reference." : err.message });
     }
     console.error("CREATE ORDER ERROR:", err);
 
@@ -2130,6 +2167,7 @@ app.post("/orders/:id/create-payment-link", async (req, res) => {
     }
 
     const order = orderResult.rows[0];
+    if (order.checkout_submission_hash) return res.status(409).json({ success: false, error: "Use the secure checkout payment recovery flow for this order." });
     const clearanceGuard = await pool.query(
       'SELECT 1 FROM public.clearance_reservations WHERE order_id = $1 LIMIT 1', [id]
     );
@@ -2240,11 +2278,11 @@ app.post("/create-payment", async (req, res) => {
     });
 
     const verifiedOrderResult = await pool.query(
-      `SELECT order_number, total_amount, payment_method FROM public.orders WHERE order_number = $1 LIMIT 1`,
+      `SELECT order_number, total_amount, payment_method, to_jsonb(o)->>'checkout_submission_hash' AS checkout_submission_hash FROM public.orders o WHERE order_number = $1 LIMIT 1`,
       [orderNumber || ""]
     );
     const verifiedOrder = verifiedOrderResult.rows[0];
-    if (!verifiedOrder || verifiedOrder.payment_method !== "PayFast" ||
+    if (!verifiedOrder || verifiedOrder.checkout_submission_hash || verifiedOrder.payment_method !== "PayFast" ||
         !Number.isFinite(Number(verifiedOrder.total_amount)) ||
         Number(verifiedOrder.total_amount) <= 0) {
       return res.status(400).json({ success: false, error: "Invalid PayFast order" });

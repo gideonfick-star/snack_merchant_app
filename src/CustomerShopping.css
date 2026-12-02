@@ -156,3 +156,7 @@
 .cancel-dialog-keep{border:1px solid #b99b65;border-radius:8px;background:white;font-weight:650;min-height:44px;padding:10px 8px}
 .cancel-dialog-actions .gold{padding:10px 8px}
 @media(max-width:360px){.cancel-dialog-actions{padding:12px;gap:8px}.cancel-dialog-body{padding:16px}.cancel-dialog-actions button{font-size:.88rem}}
+
+.recovery-panel{margin-bottom:16px;padding:14px;border:1px solid #c8aa6b;border-radius:12px;background:#fbf5e7;color:#392c1b}.recovery-panel h3{margin:0 0 8px}.recovery-panel p{margin:8px 0}.recovery-panel details{margin-top:10px}.recovery-panel summary{cursor:pointer;font-weight:600}.recovery-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 0;border-top:1px solid #e2d3b5}.recovery-row span{overflow-wrap:anywhere}
+
+.my-orders{max-width:860px;margin:0 auto}.my-orders>p{margin:0 0 16px;color:var(--muted)}.my-order-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid var(--line);background:#fff;border-radius:10px;padding:14px;margin:10px 0}.my-order-row h3{overflow-wrap:anywhere}.my-order-row p{margin-top:5px;color:var(--muted)}.my-order-row button{min-height:44px}.mobile-nav.with-orders{grid-template-columns:repeat(5,minmax(0,1fr))}.mobile-nav.with-orders button{font-size:11px;padding:3px 1px}
