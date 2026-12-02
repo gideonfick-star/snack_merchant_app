@@ -42,6 +42,8 @@ const API_BASE_URL = ISOLATED_INTEGRATION ? window.location.origin :
   ["localhost", "127.0.0.1"].includes(window.location.hostname)
     ? `http://${window.location.hostname}:5000`
     : "https://snack-merchant-app.onrender.com";
+const ADMIN_API_BASE_URL = ISOLATED_INTEGRATION || ["localhost", "127.0.0.1"].includes(window.location.hostname)
+  ? API_BASE_URL : `${window.location.origin}/tsm-admin-api`;
 const RESELLER_API_BASE_URL =
   "https://snack-merchant-reseller-app.onrender.com";    
 
@@ -774,7 +776,7 @@ const loginAdministrator = async (pin) => {
   setAdminAuthBusy(true);
 
   try {
-    const response = await fetch(`${API_BASE_URL}/admin-auth/login`, {
+    const response = await fetch(`${ADMIN_API_BASE_URL}/admin-auth/login`, {
       method: "POST",
       credentials: "include",
       headers: {
@@ -793,6 +795,14 @@ const loginAdministrator = async (pin) => {
       throw new Error("Administrator session not confirmed");
     }
 
+    if (!ISOLATED_INTEGRATION) {
+      const sessionResponse = await fetch(`${ADMIN_API_BASE_URL}/admin-auth/session`, {
+        credentials: "include", cache: "no-store"
+      });
+      if (!sessionResponse.ok || (await sessionResponse.json()).authenticated !== true) {
+        throw new Error("Administrator session could not be established");
+      }
+    }
     setIsAdmin(true);
     setShowAdminPinModal(false);
     setAdminPinInput("");
@@ -822,7 +832,7 @@ const loginAdministrator = async (pin) => {
 
 const logoutAdministrator = async () => {
   try {
-    const response = await fetch(`${API_BASE_URL}/admin-auth/logout`, {
+    const response = await fetch(`${ADMIN_API_BASE_URL}/admin-auth/logout`, {
       method: "POST",
       credentials: "include",
     });
@@ -863,7 +873,7 @@ useEffect(() => {
   let logoutConfirmed = false;
 
   try {
-    const response = await fetch(`${API_BASE_URL}/admin-auth/logout`, {
+    const response = await fetch(`${ADMIN_API_BASE_URL}/admin-auth/logout`, {
       method: "POST",
       credentials: "include",
       cache: "no-store",
@@ -909,6 +919,9 @@ useEffect(() => {
 const [adminView, setAdminView] = useState("products");
 const [orderDashboardFilter, setOrderDashboardFilter] = useState("all");
 const [orders, setOrders] = useState([]);
+const [adminOrdersState, setAdminOrdersState] = useState("idle");
+const [adminOrdersError, setAdminOrdersError] = useState("");
+const adminOrdersRequest = useRef(0);
 const [clearanceAdminBusy, setClearanceAdminBusy] = useState(false);
 
 const changeClearanceOrderStatus = async (order, nextStatus) => {
@@ -944,7 +957,7 @@ const changeClearanceOrderStatus = async (order, nextStatus) => {
 
   try {
     const response = await axios.patch(
-      `${API_BASE_URL}/clearance-orders/${order.id}/admin-status`,
+      `${ADMIN_API_BASE_URL}/clearance-orders/${order.id}/admin-status`,
       { orderStatus: nextStatus },
       { withCredentials: true }
     );
@@ -1067,19 +1080,40 @@ const getDashboardOrders = () => {
   });
 };
 const loadOrders = async () => {
+  if (!isAdmin) return;
+  const request = ++adminOrdersRequest.current;
+  setAdminOrdersState("loading");
+  setAdminOrdersError("");
   try {
-    const response = await axios.get(`${API_BASE_URL}/orders`, { withCredentials: true });
-    setOrders(response.data || []);
+    const response = await axios.get(`${ADMIN_API_BASE_URL}/orders`, { withCredentials: true });
+    if (!Array.isArray(response.data)) throw new Error("Invalid orders response");
+    if (request !== adminOrdersRequest.current) return;
+    setOrders(response.data);
+    setAdminOrdersState("ready");
   } catch (err) {
-    console.error("Failed to load orders:", err);
+    if (request !== adminOrdersRequest.current) return;
+    setAdminOrdersState("error");
+    setAdminOrdersError([401, 403].includes(err.response?.status)
+      ? "Admin session could not be verified. Log out and log in again."
+      : "Orders could not be loaded. Tap Refresh Orders to try again.");
   }
 };
 useEffect(() => {
   loadProductImages();
   loadProductStock();
   loadProductPricing();
-  loadOrders();
 }, []);
+useEffect(() => {
+  if (!isAdmin) {
+    ++adminOrdersRequest.current;
+    setOrders([]);
+    setAdminOrdersState("idle");
+    setAdminOrdersError("");
+    return;
+  }
+  if (adminView === "orders") loadOrders();
+  return () => { ++adminOrdersRequest.current; };
+}, [isAdmin, adminView]);
 useEffect(() => {
   if (typeof window.gtag !== "function") return;
 
@@ -1107,7 +1141,7 @@ useEffect(() => {
 const generatePayFastLinkForOrder = async (order) => {
   try {
     const response = await fetch(
-      `${API_BASE_URL}/orders/${order.id}/${order.checkout_submission_hash ? "admin-payment-link" : "create-payment-link"}`,
+      `${ADMIN_API_BASE_URL}/orders/${order.id}/${order.checkout_submission_hash ? "admin-payment-link" : "create-payment-link"}`,
       {
         method: "POST",
         credentials: "include",
@@ -2372,7 +2406,6 @@ if (customer.orderType === "Delivery" && paymentMethod === "Pay Online") {
 }
 clearSavedCustomerBasket();
 localStorage.removeItem("tsm-order-submission-uncertain");
-await loadOrders();
 
 // Google Analytics - successful order submission
 if (typeof window.gtag === "function") {
@@ -4901,7 +4934,7 @@ ${data.get("eventDetails")}
 )}
 {/* The Snack Merchant - Quotations Management */}
 {isAdmin && adminView === "quotations" && (
-  <Quotations apiBaseUrl={API_BASE_URL} />
+  <Quotations apiBaseUrl={ADMIN_API_BASE_URL} />
 )}
    {isAdmin && adminView === "orders" && (
   <section className="orders-admin-panel" id="orders-dashboard">
@@ -5341,6 +5374,11 @@ ${data.get("eventDetails")}
   </div>
 )}
 
+{adminOrdersState !== "ready" ? (
+  <p className="no-orders" role={adminOrdersState === "error" ? "alert" : "status"}>
+    {adminOrdersState === "error" ? adminOrdersError : "Loading orders…"}
+  </p>
+) : (<>
 <div className="admin-metrics-grid">
   <div
   className={`admin-metric-card ${orderDashboardFilter === "all" ? "active" : ""}`}
@@ -5684,14 +5722,14 @@ if (order.checkout_submission_hash && order.order_type === "Collection" && order
 
 const response = confirmSpecialEFT
   ? await axios.post(
-      `${API_BASE_URL}/clearance-orders/${order.id}/reconcile`,
+      `${ADMIN_API_BASE_URL}/clearance-orders/${order.id}/reconcile`,
       { action: "CONFIRMED" },
       { withCredentials: true }
     )
   : await axios.patch(
       confirmEFT
-        ? `${API_BASE_URL}/orders/${order.id}/status`
-        : `${API_BASE_URL}/orders/${order.id}/admin-status`,
+        ? `${ADMIN_API_BASE_URL}/orders/${order.id}/status`
+        : `${ADMIN_API_BASE_URL}/orders/${order.id}/admin-status`,
       confirmEFT
         ? { paymentStatus: "Paid", orderStatus: "Paid" }
         : { orderStatus: newOrderStatus, ...(confirmedDeliveryAddress ? {deliveryAddress: confirmedDeliveryAddress.trim()} : {}) },
@@ -5855,6 +5893,7 @@ if (
   ))}
 </div>
     )}
+  </>)}
   </section>
 )}
             {(!isAdmin || adminView === "products") && (
@@ -5914,7 +5953,7 @@ if (
                       });
 
                       try {
-                        await axios.post(`${API_BASE_URL}/product-stock`, {
+                        await axios.post(`${ADMIN_API_BASE_URL}/product-stock`, {
                           productCode: product.code,
                           stockStatus: newStatus,
                         }, { withCredentials: true });
@@ -5986,7 +6025,7 @@ if (
                           });
 
                           try {
-                            await axios.post(`${API_BASE_URL}/product-pricing`, {
+                            await axios.post(`${ADMIN_API_BASE_URL}/product-pricing`, {
                               key,
                               wholesalePrice: newWholesale,
                             }, { withCredentials: true });
@@ -6009,7 +6048,7 @@ if (
                           });
 
                           try {
-                            await axios.post(`${API_BASE_URL}/product-stock`, {
+                            await axios.post(`${ADMIN_API_BASE_URL}/product-stock`, {
                               productCode: key,
                               stockStatus: newStatus,
                             }, { withCredentials: true });

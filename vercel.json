@@ -1,5 +1,72 @@
 {
+  "headers": [
+    {
+      "source": "/tsm-admin-api/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store, max-age=0"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "0"
+        }
+      ]
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/tsm-admin-api/admin-auth/:path*",
+      "destination": "https://snack-merchant-app.onrender.com/admin-auth/:path*"
+    },
+    {
+      "source": "/tsm-admin-api/orders",
+      "destination": "https://snack-merchant-app.onrender.com/orders"
+    },
+    {
+      "source": "/tsm-admin-api/orders/:id/status",
+      "destination": "https://snack-merchant-app.onrender.com/orders/:id/status"
+    },
+    {
+      "source": "/tsm-admin-api/orders/:id/admin-status",
+      "destination": "https://snack-merchant-app.onrender.com/orders/:id/admin-status"
+    },
+    {
+      "source": "/tsm-admin-api/orders/:id/admin-payment-link",
+      "destination": "https://snack-merchant-app.onrender.com/orders/:id/admin-payment-link"
+    },
+    {
+      "source": "/tsm-admin-api/orders/:id/create-payment-link",
+      "destination": "https://snack-merchant-app.onrender.com/orders/:id/create-payment-link"
+    },
+    {
+      "source": "/tsm-admin-api/clearance-orders/:id/admin-status",
+      "destination": "https://snack-merchant-app.onrender.com/clearance-orders/:id/admin-status"
+    },
+    {
+      "source": "/tsm-admin-api/clearance-orders/:id/reconcile",
+      "destination": "https://snack-merchant-app.onrender.com/clearance-orders/:id/reconcile"
+    },
+    {
+      "source": "/tsm-admin-api/admin/quotations",
+      "destination": "https://snack-merchant-app.onrender.com/admin/quotations"
+    },
+    {
+      "source": "/tsm-admin-api/admin/quotations/:path*",
+      "destination": "https://snack-merchant-app.onrender.com/admin/quotations/:path*"
+    },
+    {
+      "source": "/tsm-admin-api/product-stock",
+      "destination": "https://snack-merchant-app.onrender.com/product-stock"
+    },
+    {
+      "source": "/tsm-admin-api/product-pricing",
+      "destination": "https://snack-merchant-app.onrender.com/product-pricing"
+    },
     {
       "source": "/(.*)",
       "destination": "/"
