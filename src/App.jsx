@@ -3,8 +3,6 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import "./App.css";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import ReactGA from "react-ga4";
 import Quotations from "./Quotations";
 import CustomerShopping from "./CustomerShopping.jsx";
@@ -1772,399 +1770,54 @@ Website: www.thesnackmerchant.co.za`;
 return message;
 };
 
-const generateInvoicePDF = (order) => {
-  const doc = new jsPDF();
-
-  const orderStatus = normalizeOrderStatus(order.order_status);
-const paymentStatus = order.payment_status || "-";
-const isManualOrder = order.order_type === "Manual Order";
-
-  const isPaid =
-    paymentStatus === "Paid" ||
-    ["Paid", "Ready for Collection", "Dispatched", "Closed"].includes(orderStatus);
-
-  const isFinal =
-    ["Paid", "Ready for Collection", "Dispatched", "Closed"].includes(orderStatus);
-
-  const invoiceTitle = isPaid || isFinal ? "PAID INVOICE" : "PRO FORMA INVOICE";
-
-  const productsTotal = (order.items || []).reduce(
-    (sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0),
-    0
-  );
-
-  const deliveryFee = Number(order.delivery_fee || 0);
-  const hasDeliveryFee = deliveryFee > 0;
-  const finalTotal = Number(order.total_amount || productsTotal + deliveryFee);
-
+const [orderPdfBusy, setOrderPdfBusy] = useState(false);
+const orderPdfLock = useRef(false);
+const openOrderPdf = async (kind, order) => {
+  if (orderPdfLock.current) return;
+  orderPdfLock.current = true;
+  setOrderPdfBusy(true);
+  let preview, worker, timer, blobUrl;
   try {
-    doc.addImage("/invoice-logo.png", "PNG", 18, 10, 28, 28);
+    preview = window.open("", "_blank");
+    if (!preview) throw new Error("Allow pop-ups to open the PDF preview.");
+    preview.opener = null;
+    preview.document.title = "Preparing PDF";
+    preview.document.body.textContent = "Preparing your document…";
+    worker = new Worker(new URL("./order-pdf.worker.js", import.meta.url), { type: "module" });
+    const bytes = await new Promise((resolve, reject) => {
+      timer = window.setTimeout(() => reject(new Error("PDF generation timed out. Please try again.")), 45000);
+      worker.onmessage = ({ data }) => data.ok ? resolve(data.bytes) : reject(new Error(data.error || "PDF generation failed."));
+      worker.onerror = () => reject(new Error("Unable to generate PDF. Please try again."));
+      worker.onmessageerror = () => reject(new Error("Unable to receive PDF."));
+      worker.postMessage({ kind, order, logoUrl: new URL("/invoice-logo.png", window.location.origin).href });
+    });
+    if (preview.closed) return;
+    blobUrl = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    preview.location.replace(blobUrl);
+    const urlToRelease = blobUrl;
+    // Keep the document available while the preview tab is open.
+    const releaseTimer = window.setInterval(() => {
+      if (preview.closed) {
+        window.clearInterval(releaseTimer);
+        URL.revokeObjectURL(urlToRelease);
+      }
+    }, 5000);
   } catch (error) {
-    console.warn("Invoice logo could not be loaded:", error);
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    if (preview && !preview.closed) preview.close();
+    showNotification(error.message || "Unable to generate PDF.", "error");
+  } finally {
+    window.clearTimeout(timer);
+    if (worker) worker.terminate();
+    orderPdfLock.current = false;
+    setOrderPdfBusy(false);
   }
-
-  doc.setFontSize(22);
-  doc.setTextColor(212, 175, 55);
-  doc.text("THE SNACK MERCHANT", 52, 22);
-
-  doc.setFontSize(11);
-  doc.setTextColor(0, 0, 0);
-  doc.text("Artisan Nuts • Dried Fruit • Snacks", 52, 30);
-
-  doc.setFontSize(10);
-  doc.setTextColor(80, 80, 80);
-  doc.text("WhatsApp: 068 759 7884", 52, 38);
-  doc.text("Email: info@thesnackmerchant.co.za", 52, 45);
-  doc.text("Website: www.thesnackmerchant.co.za", 52, 52);
-
-  doc.setFontSize(16);
-  doc.setTextColor(isPaid || isFinal ? 20 : 160, isPaid || isFinal ? 120 : 90, 20);
-  doc.text(invoiceTitle, 145, 20);
-
-  doc.setFontSize(10);
-  doc.setTextColor(0, 0, 0);
-  doc.text(`Invoice #: ${order.order_number}`, 145, 30);
-  doc.text(`Date: ${new Date(order.created_at).toLocaleString()}`, 145, 38);
-
-  if (!isManualOrder) {
-  doc.setDrawColor(212, 175, 55);
-  doc.setLineWidth(0.4);
-  doc.rect(105, 55, 85, 35);
-
-  doc.setFontSize(9);
-  doc.text("Order Status", 109, 63);
-
-  doc.setFontSize(11);
-  const wrappedOrderStatus = doc.splitTextToSize(orderStatus || "-", 76);
-  doc.text(wrappedOrderStatus, 109, 72);
-}
-
-  doc.setFontSize(13);
-  doc.setTextColor(212, 175, 55);
-  doc.text("Customer Details", 20, 60);
-
-  doc.setFontSize(10);
-  doc.setTextColor(0, 0, 0);
-  doc.text(`Name: ${order.customer_name || "-"}`, 20, 70);
-  doc.text(`Phone: ${order.customer_phone || "-"}`, 20, 78);
-  doc.text(`Email: ${order.customer_email || "Not provided"}`, 20, 86);
-  doc.text(`Order Type: ${order.order_type || "-"}`, 20, 94);
-
-  if (hasDeliveryFee) {
-    doc.text(`Delivery / PUDO Fee: R${deliveryFee.toFixed(2)}`, 20, 110);
-  }
-
-  autoTable(doc, {
-    startY: hasDeliveryFee ? 122 : 114,
-    head: [["Product", "Size", "Qty", "Unit Price", "Line Total"]],
-    body: [
-      ...(order.items || []).map((item) => {
-        const unitPrice = Number(item.price || 0);
-        const qty = Number(item.qty || 0);
-
-        return [
-          item.name || "-",
-          item.size || "-",
-          qty,
-          `R${unitPrice.toFixed(2)}`,
-          `R${(unitPrice * qty).toFixed(2)}`,
-        ];
-      }),
-      ...(hasDeliveryFee
-        ? [["PUDO Delivery", "-", 1, `R${deliveryFee.toFixed(2)}`, `R${deliveryFee.toFixed(2)}`]]
-        : []),
-    ],
-    styles: {
-      fontSize: 9,
-      cellPadding: 2,
-    },
-    headStyles: {
-      fillColor: [212, 175, 55],
-      textColor: [0, 0, 0],
-      fontStyle: "bold",
-    },
-    alternateRowStyles: {
-      fillColor: [250, 248, 235],
-    },
-  });
-
-  const finalY = doc.lastAutoTable.finalY + 12;
-
-  doc.setFontSize(11);
-  doc.setTextColor(0, 0, 0);
-  doc.text(`Products Total: R${productsTotal.toFixed(2)}`, 130, finalY);
-
-  if (hasDeliveryFee) {
-    doc.text(`Delivery / PUDO Fee: R${deliveryFee.toFixed(2)}`, 130, finalY + 8);
-  }
-
-  doc.setFontSize(14);
-  doc.setTextColor(212, 175, 55);
-  doc.text(
-    `Final Total: R${finalTotal.toFixed(2)}`,
-    130,
-    hasDeliveryFee ? finalY + 18 : finalY + 10
-  );
-
-  let paymentY = hasDeliveryFee ? finalY + 25 : finalY + 22;
-
-// Keep the payment section clear of the fixed footer.
-// Payment Instructions is the longest section and extends about 68mm below paymentY.
-const paymentSectionBottom =
-  isPaid || isFinal
-    ? paymentY + 18
-    : paymentY + 68;
-
-const footerSafeY = doc.internal.pageSize.height - 32;
-
-if (paymentSectionBottom > footerSafeY) {
-  doc.addPage();
-  paymentY = 25;
-}
-
-
-const paymentNotRequiredYet =
-  !isManualOrder &&
-  [
-    "New Order",
-    "Pending Stock Confirmation",
-  ].includes(orderStatus);
-
-  doc.setFontSize(13);
-  doc.setTextColor(212, 175, 55);
-
-  if (isPaid || isFinal) {
-    doc.text("Payment Confirmation", 20, paymentY);
-
-    doc.setFontSize(10);
-    doc.setTextColor(0, 0, 0);
-    doc.text("Payment has been received for this order.", 20, paymentY + 10);
-    doc.text("Thank you for your purchase from The Snack Merchant.", 20, paymentY + 18);
-  } else if (paymentNotRequiredYet) {
-    const isCollectionOrder = order.order_type === "Collection";
-
-    doc.text("Payment Status", 20, paymentY);
-
-    doc.setFontSize(10);
-    doc.setTextColor(0, 0, 0);
-
-    doc.text("This is a pro forma invoice for order review only.", 20, paymentY + 10);
-    doc.text("Payment is not required yet.", 20, paymentY + 18);
-
-    if (isCollectionOrder) {
-      doc.text(
-        "We will confirm local Centurion stock availability before requesting payment.",
-        20,
-        paymentY + 28
-      );
-    } else {
-      doc.text(
-        "We will confirm your order before requesting payment.",
-        20,
-        paymentY + 28
-      );
-    }
-  } else {
-    doc.text("Payment Instructions", 20, paymentY);
-
-    doc.setFontSize(10);
-    doc.setTextColor(0, 0, 0);
-
-    doc.text(
-      "This is a pro forma invoice. Payment is required before collection or dispatch.",
-      20,
-      paymentY + 10
-    );
-
-    doc.text("EFT Banking Details:", 20, paymentY + 22);
-    doc.text(`Bank: ${EFT_BANK}`, 20, paymentY + 30);
-    doc.text(`Account Name: ${EFT_ACCOUNT_NAME}`, 20, paymentY + 38);
-    doc.text(`Account Number: ${EFT_ACCOUNT_NUMBER}`, 20, paymentY + 46);
-    doc.text(`Branch Code: ${EFT_BRANCH_CODE}`, 20, paymentY + 54);
-    doc.text(`Reference: ${order.order_number || ""}`, 20, paymentY + 62);
-
-    doc.text("For PayFast online payment, please use the secure payment link sent separately.", 20, paymentY + 68);
-  }
-
-  const pageHeight = doc.internal.pageSize.height;
-
-  doc.setDrawColor(212, 175, 55);
-  doc.line(20, pageHeight - 25, 190, pageHeight - 25);
-
-  doc.setFontSize(9);
-  doc.setTextColor(80, 80, 80);
-
-  doc.text("The Snack Merchant • Quality You Can Taste", 20, pageHeight - 18);
-  doc.text("WhatsApp: 068 759 7884", 20, pageHeight - 12);
-  doc.text("Email: info@thesnackmerchant.co.za", 20, pageHeight - 6);
-
-  if (isPaid || isFinal) {
-    doc.text("Thank you for supporting The Snack Merchant.", 95, pageHeight - 6);
-  } else {
-    doc.setFontSize(8);
-doc.setTextColor(80, 80, 80);
-doc.text(
-  "The Snack Merchant is not registered for VAT. No VAT has been charged on this invoice.",
-  95,
-  pageHeight - 12
-);
-    doc.text("Prices and stock availability are subject to confirmation.", 95, pageHeight - 6);
-  }
-
-  const blobUrl = doc.output("bloburl");
-  window.open(blobUrl, "_blank");
 };
+const generateInvoicePDF = (order) => openOrderPdf("invoice", order);
+const generateReceiptPDF = (order) => openOrderPdf("receipt", order);
 
-const generateReceiptPDF = (order) => {
-  const doc = new jsPDF();
 
-  const orderStatus = normalizeOrderStatus(order.order_status);
 
-  const productsTotal = (order.items || []).reduce(
-    (sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0),
-    0
-  );
-
-  const deliveryFee = Number(order.delivery_fee || 0);
-  const hasDeliveryFee = deliveryFee > 0;
-  const finalTotal = Number(order.total_amount || productsTotal + deliveryFee);
-
-  try {
-    doc.addImage("/invoice-logo.png", "PNG", 18, 10, 28, 28);
-  } catch (error) {
-    console.warn("Receipt logo could not be loaded:", error);
-  }
-
-  doc.setFontSize(22);
-  doc.setTextColor(212, 175, 55);
-  doc.text("THE SNACK MERCHANT", 52, 22);
-
-  doc.setFontSize(11);
-  doc.setTextColor(0, 0, 0);
-  doc.text("Artisan Nuts • Dried Fruit • Snacks", 52, 30);
-
-  doc.setFontSize(10);
-  doc.setTextColor(80, 80, 80);
-  doc.text("WhatsApp: 068 759 7884", 52, 38);
-  doc.text("Email: info@thesnackmerchant.co.za", 52, 45);
-  doc.text("Website: www.thesnackmerchant.co.za", 52, 52);
-
-  doc.setFontSize(14);
-  doc.setTextColor(20, 120, 20);
-  doc.text("PAYMENT RECEIPT", 145, 20);
-
-  doc.setFontSize(10);
-  doc.setTextColor(0, 0, 0);
-  doc.text(`Receipt #: ${order.order_number}`, 135, 30);
-  doc.text(`Date: ${new Date().toLocaleString()}`, 135, 38);
-
-  doc.setDrawColor(212, 175, 55);
-  doc.setLineWidth(0.4);
-  doc.rect(105, 55, 85, 35);
-
-  doc.setFontSize(9);
-  doc.text("Receipt Status", 109, 63);
-
-  doc.setFontSize(11);
-  doc.text("PAID", 109, 72);
-
-  doc.setFontSize(9);
-  doc.text("Order Status", 109, 80);
-
-  doc.setFontSize(11);
-  const wrappedOrderStatus = doc.splitTextToSize(orderStatus || "-", 76);
-  doc.text(wrappedOrderStatus, 109, 87);
-
-  doc.setFontSize(13);
-  doc.setTextColor(212, 175, 55);
-  doc.text("Customer Details", 20, 60);
-
-  doc.setFontSize(10);
-  doc.setTextColor(0, 0, 0);
-  doc.text(`Name: ${order.customer_name || "-"}`, 20, 70);
-  doc.text(`Phone: ${order.customer_phone || "-"}`, 20, 78);
-  doc.text(`Email: ${order.customer_email || "Not provided"}`, 20, 86);
-  doc.text(`Order Type: ${order.order_type || "-"}`, 20, 94);
-
-  autoTable(doc, {
-    startY: 112,
-    head: [["Product", "Size", "Qty", "Unit Price", "Line Total"]],
-    body: [
-      ...(order.items || []).map((item) => {
-        const unitPrice = Number(item.price || 0);
-        const qty = Number(item.qty || 0);
-
-        return [
-          item.name || "-",
-          item.size || "-",
-          qty,
-          `R${unitPrice.toFixed(2)}`,
-          `R${(unitPrice * qty).toFixed(2)}`,
-        ];
-      }),
-      ...(hasDeliveryFee
-        ? [["PUDO Delivery", "-", 1, `R${deliveryFee.toFixed(2)}`, `R${deliveryFee.toFixed(2)}`]]
-        : []),
-    ],
-    styles: {
-      fontSize: 9,
-      cellPadding: 2,
-    },
-    headStyles: {
-      fillColor: [212, 175, 55],
-      textColor: [0, 0, 0],
-      fontStyle: "bold",
-    },
-    alternateRowStyles: {
-      fillColor: [250, 248, 235],
-    },
-  });
-
-  const finalY = doc.lastAutoTable.finalY + 12;
-
-  doc.setFontSize(11);
-  doc.setTextColor(0, 0, 0);
-  doc.text(`Products Total: R${productsTotal.toFixed(2)}`, 130, finalY);
-
-  if (hasDeliveryFee) {
-    doc.text(`Delivery / PUDO Fee: R${deliveryFee.toFixed(2)}`, 130, finalY + 8);
-  }
-
-  doc.setFontSize(15);
-  doc.setTextColor(20, 120, 20);
-  doc.text(
-    `Total Paid: R${finalTotal.toFixed(2)}`,
-    130,
-    hasDeliveryFee ? finalY + 18 : finalY + 10
-  );
-
-  const receiptY = hasDeliveryFee ? finalY + 35 : finalY + 28;
-
-  doc.setFontSize(13);
-  doc.setTextColor(212, 175, 55);
-  doc.text("Payment Confirmation", 20, receiptY);
-
-  doc.setFontSize(10);
-  doc.setTextColor(0, 0, 0);
-  doc.text("Payment has been received for this order.", 20, receiptY + 10);
-  doc.text("This receipt confirms payment received by The Snack Merchant.", 20, receiptY + 18);
-  doc.text("Thank you for your purchase.", 20, receiptY + 26);
-
-  const pageHeight = doc.internal.pageSize.height;
-
-  doc.setDrawColor(212, 175, 55);
-  doc.line(20, pageHeight - 25, 190, pageHeight - 25);
-
-  doc.setFontSize(9);
-  doc.setTextColor(80, 80, 80);
-  doc.text("The Snack Merchant • Quality You Can Taste", 20, pageHeight - 18);
-  doc.text("WhatsApp: 068 759 7884", 20, pageHeight - 12);
-  doc.text("Email: info@thesnackmerchant.co.za", 20, pageHeight - 6);
-  doc.text("Payment received. Thank you for supporting The Snack Merchant.", 95, pageHeight - 6);
-
-  const blobUrl = doc.output("bloburl");
-  window.open(blobUrl, "_blank");
-};
 
   const decreaseQty = (id) => {
     setCart(
@@ -5287,6 +4940,7 @@ ${data.get("eventDetails")}
         <button
           type="button"
           className="manual-generate-btn"
+  disabled={orderPdfBusy}
           onClick={() => {
             if (!manualOrder.customer_name.trim()) {
               showNotification(
@@ -5351,11 +5005,12 @@ ${data.get("eventDetails")}
             generateInvoicePDF(manualInvoiceOrder);
           }}
         >
-          Generate Pro Forma Invoice
+          {orderPdfBusy ? "Preparing PDF…" : "Generate Pro Forma Invoice"}
         </button>
         <button
   type="button"
   className="manual-generate-btn"
+  disabled={orderPdfBusy}
   onClick={() => {
     if (!manualOrder.customer_name.trim()) {
       showNotification(
@@ -5418,7 +5073,7 @@ ${data.get("eventDetails")}
     generateInvoicePDF(manualPaidOrder);
   }}
 >
-  Generate Paid Invoice / Receipt
+  {orderPdfBusy ? "Preparing PDF…" : "Generate Paid Invoice / Receipt"}
 </button>
       </div>
     </div>
@@ -5904,17 +5559,21 @@ if (
 
 <button
   className="copy-confirmation-btn"
+  disabled={orderPdfBusy}
+  aria-busy={orderPdfBusy}
   onClick={() => generateInvoicePDF(order)}
 >
-  Download Invoice
+  {orderPdfBusy ? "Preparing PDF…" : "Download Invoice"}
 </button>
 
 {normalizeOrderStatus(order.order_status) === "Paid" && (
   <button
     className="copy-confirmation-btn"
-    onClick={() => generateReceiptPDF(order)}
+    disabled={orderPdfBusy}
+  aria-busy={orderPdfBusy}
+  onClick={() => generateReceiptPDF(order)}
   >
-    Download Receipt
+    {orderPdfBusy ? "Preparing PDF…" : "Download Receipt"}
   </button>
 )}
 
