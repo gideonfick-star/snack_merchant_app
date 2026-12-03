@@ -7,6 +7,8 @@ import ReactGA from "react-ga4";
 import Quotations from "./Quotations";
 import CustomerShopping from "./CustomerShopping.jsx";
 import CustomerOrderAmendment from "./CustomerOrderAmendment.jsx";
+import CustomerCancellation from "./CustomerCancellation.jsx";
+import CustomerCreditApplication from "./CustomerCreditApplication.jsx";
 import { recoveryKey, readRecovery, beginRecovery, recordRecovery, finishRecovery, basketIdentity, recoveryRequest, paymentGuidance, withCheckoutLock, assertRecoverySnapshot } from "./customer-recovery-client.mjs";
 import { paymentAttemptRequest, attemptMessage, submitGatewayPayment } from "./customer-payment-attempt.mjs";
 import { persistedPaymentMethod, paymentReturnNotice } from "./customer-payment-integrity.mjs";
@@ -1517,6 +1519,29 @@ const buildCustomerConfirmationMessage = (order) => {
   const paymentMethodLabel = order.payment_method || "-";
 
   const orderTotal = Number(order.total_amount || 0);
+  const appliedCredit = Number(order.credit_applied || 0);
+  const receivedCash = Number(order.amount_paid || 0);
+
+  const totalCents = Math.round(orderTotal * 100);
+  const creditCents = Math.round(appliedCredit * 100);
+  const cashCents = Math.round(receivedCash * 100);
+
+  const outstandingPayment =
+    (totalCents - creditCents - cashCents) / 100;
+
+  if (appliedCredit !== 0 && (
+      !Number.isSafeInteger(totalCents) ||
+      !Number.isSafeInteger(creditCents) ||
+      !Number.isSafeInteger(cashCents) ||
+      creditCents < 0 ||
+      cashCents < 0 ||
+      creditCents + cashCents > totalCents
+  )) {
+      return `Order ${order.order_number} requires payment reconciliation. Please contact The Snack Merchant before making any further payment.`;
+  }
+
+  const payableAmount =
+    appliedCredit > 0 ? outstandingPayment : orderTotal;
   const savedDeliveryFee = Number(order.delivery_fee || 0);
 
   // If a Collection order is converted to PUDO but no delivery fee has been saved yet,
@@ -1539,7 +1564,10 @@ const buildCustomerConfirmationMessage = (order) => {
   const formatMoney = (value) => Number(value || 0).toFixed(2);
 
   const orderSummary = `Order Number: ${order.order_number}
-Order Total: R${formatMoney(orderTotal)}
+Order Total: R${formatMoney(orderTotal)}${appliedCredit > 0 ? `
+Customer Credit Applied: R${formatMoney(appliedCredit)}
+Cash Payment Received: R${formatMoney(receivedCash)}${orderStatus !== "Cancelled" ? `
+Outstanding Payment: R${formatMoney(outstandingPayment)}` : ""}` : ""}
 Order Type: ${orderTypeLabel}
 `;
 
@@ -1556,6 +1584,14 @@ Delivery Address: ${order.delivery_address || "Not provided"}`
   Account Number: ${EFT_ACCOUNT_NUMBER}
   Branch Code: ${EFT_BRANCH_CODE}
   Reference / Payment Reference: ${order.order_number}`;
+
+  if (
+    appliedCredit > 0 &&
+    ["New Order","Collection Approved","Awaiting Payment"].includes(orderStatus) &&
+    (outstandingPayment <= 0 || order.payment_status === "Paid")
+) {
+    return `Order ${order.order_number} requires payment status confirmation. Please do not make any further payment until The Snack Merchant has confirmed the order.`;
+  }
 
   let message = `Hi ${order.customer_name},
 
@@ -1615,7 +1651,7 @@ Your items are available locally for Centurion collection.
 ${orderSummary}
 
 Total Amount Payable:
-R${formatMoney(orderTotal)}
+R${formatMoney(payableAmount)}
 
 Please choose your preferred payment option:
 
@@ -1677,7 +1713,7 @@ ${orderSummary}
 ${deliveryDetails}
 
 Total Amount Payable:
-R${formatMoney(orderTotal)}
+R${formatMoney(payableAmount)}
 
 Please choose your preferred payment option:
 
@@ -1697,7 +1733,9 @@ Payment must be completed before ${isDelivery ? "dispatch" : "collection"}.`;
   if (orderStatus === "Paid") {
     message += `Payment received ✅
 
-Thank you. Your payment has been confirmed and your order is now being prepared.
+${appliedCredit > 0 && cashCents === 0
+    ? "Thank you. Your order has been fully settled using customer credit and is now being prepared."
+    : "Thank you. Your payment has been confirmed and your order is now being prepared."}
 
 ${orderSummary}
 ${deliveryDetails}`;
@@ -1763,7 +1801,10 @@ Website: www.thesnackmerchant.co.za`;
   if (orderStatus === "Cancelled") {
   message += `${orderSummary}
 
-Your order has been cancelled.
+Your order has been cancelled.${Number(order.amount_refunded || 0) > 0 ? `
+Cash Refund Recorded: R${formatMoney(order.amount_refunded)}` : ""}${Number(order.amount_credited || 0) > 0 ? `
+New Customer Credit Issued: R${formatMoney(order.amount_credited)}` : ""}${appliedCredit > 0 ? `
+Previously Applied Credit Restored: R${formatMoney(appliedCredit)}` : ""}
 
 No further action is required. If you would still like to order, please place a new order through The Snack Merchant app or contact us via WhatsApp on 068 759 7884.`;
 
@@ -5336,7 +5377,37 @@ ${data.get("eventDetails")}
         <strong>R{order.total_amount}</strong>
       </div>
 
-      <div className="admin-order-grid">
+      {Number(order.credit_applied || 0)>0 && (
+    <div style={{
+        margin:"12px 0",
+        padding:12,
+        border:"1px solid #d4af37",
+        borderRadius:8,
+        background:"rgba(212,175,55,0.07)"
+    }}>
+        <strong>Customer Credit and Payment</strong>
+        <p>Original order value: R{Number(order.total_amount).toFixed(2)}</p>
+        <p>Customer credit applied: R{Number(order.credit_applied).toFixed(2)}</p>
+        <p>Actual cash received: R{Number(order.amount_paid || 0).toFixed(2)}</p>
+        {order.order_status==="Cancelled" ? (
+            <>
+                <p>Order cancelled - see Customer Credit and Cancellation Record.</p>
+                <p>Cash refunded: R{Number(order.amount_refunded || 0).toFixed(2)}</p>
+                <p>Additional credit issued: R{Number(order.amount_credited || 0).toFixed(2)}</p>
+            </>
+        ) : (
+            <p style={{color:"#d4af37",fontWeight:700}}>
+                Outstanding payment: R{Math.max(
+                    0,
+                    Number(order.total_amount) -
+                    Number(order.credit_applied || 0) -
+                    Number(order.amount_paid || 0)
+                ).toFixed(2)}
+            </p>
+        )}
+    </div>
+)}
+<div className="admin-order-grid">
         <p><span>Customer</span>{order.customer_name}</p>
         <p><span>Phone</span>{order.customer_phone}</p>
         <p><span>Email</span>{order.customer_email || "Not provided"}</p>
@@ -5377,7 +5448,14 @@ ${data.get("eventDetails")}
         {orderAction?.id === order.id && orderAction?.kind === "status" && (
           <span role="status" aria-live="polite">Updating order…</span>
         )}
-        {order.payment_status === "Paid" && /^SM-[0-9]+(-[0-9a-f]{16})?$/.test(order.order_number || "") && !/cancelled|expired/i.test(String(order.order_status)) && !order.is_clearance && ["MANUAL_REVIEW","SYNC_FAILED"].includes(order.stock_sync_status) && (
+        {order.payment_status === "Paid" && /^SM-[0-9]+(-[0-9a-f]{16})?$/.test(order.order_number || "") && !/cancelled|expired/i.test(String(order.order_status)) && !order.is_clearance && (
+          ["MANUAL_REVIEW","SYNC_FAILED"].includes(order.stock_sync_status) ||
+          (
+            Number(order.credit_applied || 0)>0 &&
+            !order.stock_sync_status &&
+            !!order.checkout_submission_hash
+          )
+        ) && (
           <button type="button" disabled={stockRetryBusy !== null || orderAction !== null} style={{background:"#111",color:"#d4af37",border:"1px solid #d4af37",borderRadius:6,padding:"8px 12px"}} onClick={async()=>{
             if (!beginOrderAction(order.id, "stock")) return;
             setStockRetryBusy(order.id);
@@ -5385,7 +5463,33 @@ ${data.get("eventDetails")}
               const response=await axios.post(`${ADMIN_API_BASE_URL}/orders/${order.id}/retry-stock-sync`,{}, {withCredentials:true});
               const sync=response.data?.stockSync;
               if (!response.data?.success) throw new Error("Stock retry not confirmed");
-              showNotification(sync?.status === "PROCESSED" ? "All applicable stock deductions confirmed." : (sync?.reason || sync?.error || "Stock still requires review; no duplicate deduction requested."),sync?.status === "PROCESSED" ? "success" : "warning","Stock synchronization");
+              if(sync?.success===true&&
+                 sync?.status==="PROCESSED"&&
+                 !sync.requiresReview){
+                showNotification(
+                  "All applicable stock deductions confirmed.",
+                  "success",
+                  "Stock synchronization"
+                );
+              }else if(
+                sync?.success===true&&
+                sync?.status==="SUPPLIER_FULFILMENT"&&
+                !sync.requiresReview
+              ){
+                showNotification(
+                  "Supplier fulfilment confirmed. No physical stock deduction required.",
+                  "info",
+                  "Stock synchronization"
+                );
+              }else{
+                showNotification(
+                  sync?.reason ||
+                  sync?.error ||
+                  "Stock processing remains outstanding. Do not create another sale.",
+                  "warning",
+                  "Stock synchronization"
+                );
+              }
             } catch(error) {showNotification(error.response?.data?.error || error.message,"error","Stock synchronization");}
             finally {try {await loadOrders();} finally {setStockRetryBusy(null); endOrderAction();}}
           }}>{stockRetryBusy === order.id ? "Checking stock…" : "Retry Stock Sync"}</button>
@@ -5451,6 +5555,34 @@ if (order.checkout_submission_hash && order.order_type === "Collection" && order
 }
 
 
+const appliedCreditCents = Math.round(Number(order.credit_applied || 0) * 100);
+const savedTotalCents = Math.round(Number(order.total_amount || 0) * 100);
+const savedCashCents = Math.round(Number(order.amount_paid || 0) * 100);
+const outstandingCashCents = savedTotalCents - appliedCreditCents - savedCashCents;
+
+if (confirmEFT && !confirmSpecialEFT && appliedCreditCents > 0) {
+    if (
+        !Number.isSafeInteger(outstandingCashCents) ||
+        outstandingCashCents <= 0 ||
+        savedCashCents !== 0
+    ) {
+        throw new Error("This order requires financial reconciliation before payment confirmation.");
+    }
+
+    const approved = window.confirm(
+        "CONFIRM CUSTOMER PAYMENT\n\n" +
+        "Original order value: R" + (savedTotalCents / 100).toFixed(2) + "\n" +
+        "Customer credit applied: R" + (appliedCreditCents / 100).toFixed(2) + "\n" +
+        "Actual cash payment required: R" + (outstandingCashCents / 100).toFixed(2) + "\n\n" +
+        "Confirm that this exact cash payment has been received."
+    );
+
+    if (!approved) {
+        await loadOrders();
+        return;
+    }
+}
+
 const response = confirmSpecialEFT
   ? await axios.post(
       `${ADMIN_API_BASE_URL}/clearance-orders/${order.id}/reconcile`,
@@ -5462,7 +5594,16 @@ const response = confirmSpecialEFT
         ? `${ADMIN_API_BASE_URL}/orders/${order.id}/status`
         : `${ADMIN_API_BASE_URL}/orders/${order.id}/admin-status`,
       confirmEFT
-        ? { paymentStatus: "Paid", orderStatus: "Paid", expectedRevision: Number(order.revision_number || 0), expectedTotal: Number(order.total_amount) }
+        ? {
+    paymentStatus: "Paid",
+    orderStatus: "Paid",
+    expectedRevision: Number(order.revision_number || 0),
+    expectedTotal: Number(order.total_amount),
+    ...(appliedCreditCents > 0 ? {
+        confirmedCreditCents: appliedCreditCents,
+        confirmedOutstandingCents: outstandingCashCents
+    } : {})
+}
         : { orderStatus: newOrderStatus, ...(confirmedDeliveryAddress ? {deliveryAddress: confirmedDeliveryAddress.trim()} : {}) },
       { withCredentials: true }
     );
@@ -5624,6 +5765,8 @@ if (
 </div>
 
       {!ISOLATED_INTEGRATION && <CustomerOrderAmendment order={order} apiBase={ADMIN_API_BASE_URL} onSaved={async (result) => { await loadOrders(); showNotification(`Order ${result.orderNumber} updated to revision ${result.revision}.`, "success", "Amendment Saved"); }} />}
+      {!ISOLATED_INTEGRATION && <CustomerCancellation order={order} apiBase={ADMIN_API_BASE_URL} onSaved={loadOrders} />}
+      {!ISOLATED_INTEGRATION && <CustomerCreditApplication order={order} apiBase={ADMIN_API_BASE_URL} onSaved={loadOrders} />}
 
       {expandedOrderId === order.id && (
         <div className="admin-order-items">

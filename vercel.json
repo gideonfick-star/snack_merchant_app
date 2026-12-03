@@ -80,6 +80,34 @@
       "destination": "https://snack-merchant-app.onrender.com/orders/:id/amendments"
     },
     {
+      "source": "/tsm-admin-api/orders/:id/cancellation-preview",
+      "destination": "https://snack-merchant-app.onrender.com/orders/:id/cancellation-preview"
+    },
+    {
+      "source": "/tsm-admin-api/orders/:id/cancellation-state",
+      "destination": "https://snack-merchant-app.onrender.com/orders/:id/cancellation-state"
+    },
+    {
+      "source": "/tsm-admin-api/orders/:id/cancellation-start",
+      "destination": "https://snack-merchant-app.onrender.com/orders/:id/cancellation-start"
+    },
+    {
+      "source": "/tsm-admin-api/orders/:id/cancellation-settle",
+      "destination": "https://snack-merchant-app.onrender.com/orders/:id/cancellation-settle"
+    },
+    {
+      "source": "/tsm-admin-api/orders/:id/customer-credit-history",
+      "destination": "https://snack-merchant-app.onrender.com/orders/:id/customer-credit-history"
+    },
+    {
+      "source": "/tsm-admin-api/orders/:id/credit-application-preview",
+      "destination": "https://snack-merchant-app.onrender.com/orders/:id/credit-application-preview"
+    },
+    {
+      "source": "/tsm-admin-api/orders/:id/credit-application",
+      "destination": "https://snack-merchant-app.onrender.com/orders/:id/credit-application"
+    },
+    {
       "source": "/(.*)",
       "destination": "/"
     }

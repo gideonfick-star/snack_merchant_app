@@ -1363,6 +1363,9 @@ require('./clearance-routes')(app, pool, requireAdminAuth);
 // The Snack Merchant - Quotations Management
 require('./quotation-routes')(app, pool, requireAdminAuth, { fetchStockAvailability: fetchMainStockAvailability, resend });
 require("./customer-order-amendments").register(app, pool, requireAdminAuth);
+require("./customer-cancellation").register(app, pool, requireAdminAuth);
+require("./customer-cancellation-settlement").register(app, pool, requireAdminAuth);
+require("./customer-credit-routes").register(app, pool, requireAdminAuth, syncPaidCustomerOrderToStockControl);
 
 // ================= LOAD ORDERS =================
 
@@ -1397,7 +1400,14 @@ app.get("/orders", requireAdminAuth, async (req, res) => {
 app.post("/orders/:id/retry-stock-sync", requireAdminAuth, async (req,res) => {
   try {
     const order=(await pool.query("SELECT * FROM public.orders WHERE id=$1",[req.params.id])).rows[0];
-    if (!order || order.payment_status !== "Paid" || /cancelled|expired/i.test(String(order.order_status)) || !/^SM-[0-9]+(-[0-9a-f]{16})?$/.test(order.order_number || "") || !["MANUAL_REVIEW","SYNC_FAILED"].includes(order.stock_sync_status))
+    if (!order || order.payment_status !== "Paid" || /cancelled|expired/i.test(String(order.order_status)) || !/^SM-[0-9]+(-[0-9a-f]{16})?$/.test(order.order_number || "") || !(
+      ["MANUAL_REVIEW","SYNC_FAILED"].includes(order.stock_sync_status) ||
+      (
+        Number(order.credit_applied || 0)>0 &&
+        !order.stock_sync_status &&
+        !!order.checkout_submission_hash
+      )
+    ))
       return res.status(409).json({success:false,error:"Order is not eligible for stock retry"});
     const items=typeof order.items === "string" ? JSON.parse(order.items) : order.items;
     if (!Array.isArray(items) || items.some(i=>i.isNovemberSpecial)) return res.status(409).json({success:false,error:"Special orders require their existing reconciliation workflow"});
@@ -1474,7 +1484,7 @@ app.patch("/orders/:id/status", requireAdminAuth, async (req, res) => {
 
     let result;
     if(paymentStatus === 'Paid' && orderStatus === 'Paid') {
-      try { result={rows:[await require('./customer-admin-payment').confirmManualPayment(pool,id,{revision:req.body?.expectedRevision,total:req.body?.expectedTotal})]}; }
+      try { result={rows:[await require('./customer-admin-payment').confirmManualPayment(pool,id,{revision:req.body?.expectedRevision,total:req.body?.expectedTotal,confirmedCreditCents:req.body?.confirmedCreditCents,confirmedOutstandingCents:req.body?.confirmedOutstandingCents})]}; }
       catch(err){return res.status(err.status||500).json({success:false,error:err.status?err.message:'Manual payment confirmation could not be saved.'});}
     } else if(existingOrder.checkout_submission_hash) {
       return res.status(409).json({success:false,error:'Use the administrative status workflow.'});
@@ -2269,7 +2279,7 @@ app.post("/payfast-notify", async (req, res) => {
 
     // Normal orders must pass the same independent PayFast checks as clearance.
     const normalOrderResult = await pool.query(
-  `SELECT id, order_number, items, total_amount,
+  `SELECT id, order_number, items, total_amount, credit_applied,
         payment_method, payment_status, stock_sync_status, to_jsonb(orders)->>'checkout_submission_hash' AS checkout_submission_hash
  FROM public.orders
  WHERE order_number = $1
@@ -2279,7 +2289,7 @@ app.post("/payfast-notify", async (req, res) => {
     const normalOrder = normalOrderResult.rows[0];
     if (!normalOrder) return res.status(404).send("Unknown order");
     if (normalOrder.payment_method !== "PayFast" ||
-        !await verifyClearancePayFastITN(itn, normalOrder)) {
+        !await verifyClearancePayFastITN(itn, require("./customer-credit-payment").gatewayVerificationOrder(normalOrder))) {
       console.error("NORMAL PAYFAST ITN REJECTED:", orderNumber);
       return res.status(400).send("Invalid payment notification");
     }
@@ -2317,6 +2327,11 @@ order_status = CASE
   WHEN payment_status = 'Paid' OR $1 = 'Paid' THEN 'Paid'
   ELSE $2
 END,  
+    amount_paid = CASE
+      WHEN $1 = 'Paid' AND COALESCE(credit_applied,0) > 0
+      THEN total_amount - credit_applied
+      ELSE amount_paid
+    END,
     updated_at = CURRENT_TIMESTAMP
   WHERE order_number = $3
   AND payment_status IS DISTINCT FROM 'Paid'
