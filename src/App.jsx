@@ -759,6 +759,19 @@ const getCatalogueSpecial = (code, option, size) => {
 };
 const [productPricing, setProductPricing] = useState({});
 const [isAdmin, setIsAdmin] = useState(false);
+const adminLoginLock = useRef(false);
+const orderActionLock = useRef(false);
+const [orderAction, setOrderAction] = useState(null);
+const beginOrderAction = (id, kind) => {
+  if (orderActionLock.current) return false;
+  orderActionLock.current = true;
+  setOrderAction({id, kind});
+  return true;
+};
+const endOrderAction = () => {
+  orderActionLock.current = false;
+  setOrderAction(null);
+};
 const [adminAuthBusy, setAdminAuthBusy] = useState(false);
 const [adminSessionReady, setAdminSessionReady] = useState(false);
 
@@ -811,6 +824,7 @@ useEffect(() => {
 
 
 const loginAdministrator = async (pin) => {
+  if (adminLoginLock.current) return false;
   if (!adminSessionReady || adminAuthBusy) {
     showNotification(
       "Please wait for the previous Admin session to close.",
@@ -820,6 +834,7 @@ const loginAdministrator = async (pin) => {
     return false;
   }
 
+  adminLoginLock.current = true;
   setAdminAuthBusy(true);
 
   try {
@@ -873,6 +888,7 @@ const loginAdministrator = async (pin) => {
 
     return false;
   } finally {
+    adminLoginLock.current = false;
     setAdminAuthBusy(false);
   }
 };
@@ -1188,6 +1204,7 @@ useEffect(() => {
 }, []);
 
 const generatePayFastLinkForOrder = async (order) => {
+  if (!beginOrderAction(order.id, "link")) return;
   try {
     const response = await fetch(
       `${ADMIN_API_BASE_URL}/orders/${order.id}/${order.checkout_submission_hash ? "admin-payment-link" : "create-payment-link"}`,
@@ -1250,7 +1267,7 @@ The Snack Merchant 🌰`;
   "error",
   "Payment Link Error"
 );
-  }
+  } finally { endOrderAction(); }
 };
 
 // === CUSTOMER PRODUCT FLAVOUR / FORM OPTIONS ===
@@ -3589,8 +3606,10 @@ poster="/website/promotion.jpg"
           <button
             type="submit"
             className="snack-notification-button"
+            disabled={adminAuthBusy || !adminSessionReady}
+            aria-busy={adminAuthBusy}
           >
-            Confirm
+            {adminAuthBusy ? "Signing in…" : !adminSessionReady ? "Preparing secure session…" : "Confirm"}
           </button>
         </div>
       </form>
@@ -4655,8 +4674,8 @@ ${data.get("eventDetails")}
       flexWrap: "wrap",
     }}
   >
-    <button type="button" onClick={loadOrders}>
-      Refresh Orders
+    <button type="button" disabled={adminOrdersState === "loading" || orderAction !== null} onClick={loadOrders} aria-busy={adminOrdersState === "loading"}>
+      {adminOrdersState === "loading" ? "Refreshing…" : "Refresh Orders"}
     </button>
 
     <button
@@ -5355,8 +5374,12 @@ ${data.get("eventDetails")}
       </div>
 
       <div className="admin-order-actions">
+        {orderAction?.id === order.id && orderAction?.kind === "status" && (
+          <span role="status" aria-live="polite">Updating order…</span>
+        )}
         {order.payment_status === "Paid" && /^SM-[0-9]+(-[0-9a-f]{16})?$/.test(order.order_number || "") && !/cancelled|expired/i.test(String(order.order_status)) && !order.is_clearance && ["MANUAL_REVIEW","SYNC_FAILED"].includes(order.stock_sync_status) && (
-          <button type="button" disabled={stockRetryBusy !== null} style={{background:"#111",color:"#d4af37",border:"1px solid #d4af37",borderRadius:6,padding:"8px 12px"}} onClick={async()=>{
+          <button type="button" disabled={stockRetryBusy !== null || orderAction !== null} style={{background:"#111",color:"#d4af37",border:"1px solid #d4af37",borderRadius:6,padding:"8px 12px"}} onClick={async()=>{
+            if (!beginOrderAction(order.id, "stock")) return;
             setStockRetryBusy(order.id);
             try {
               const response=await axios.post(`${ADMIN_API_BASE_URL}/orders/${order.id}/retry-stock-sync`,{}, {withCredentials:true});
@@ -5364,7 +5387,7 @@ ${data.get("eventDetails")}
               if (!response.data?.success) throw new Error("Stock retry not confirmed");
               showNotification(sync?.status === "PROCESSED" ? "All applicable stock deductions confirmed." : (sync?.reason || sync?.error || "Stock still requires review; no duplicate deduction requested."),sync?.status === "PROCESSED" ? "success" : "warning","Stock synchronization");
             } catch(error) {showNotification(error.response?.data?.error || error.message,"error","Stock synchronization");}
-            finally {try {await loadOrders();} finally {setStockRetryBusy(null);}}
+            finally {try {await loadOrders();} finally {setStockRetryBusy(null); endOrderAction();}}
           }}>{stockRetryBusy === order.id ? "Checking stock…" : "Retry Stock Sync"}</button>
         )}
 
@@ -5380,7 +5403,7 @@ ${data.get("eventDetails")}
     ? "Awaiting Payment"
     : normalizeOrderStatus(order.order_status)
 }
-          disabled={Boolean(
+          disabled={orderAction !== null || Boolean(
   String(order.order_number || "").startsWith("SM-CL-") &&
   (clearanceAdminBusy || ["Expired", "Cancelled"].includes(order.order_status))
 )}
@@ -5410,6 +5433,7 @@ ${data.get("eventDetails")}
 }}
          onChange={async (e) => {
   const newOrderStatus = e.target.value;
+  if (!beginOrderAction(order.id, "status")) return;
 
   try {
   // Selecting Paid is the authenticated administrator's confirmation of receipt.
@@ -5491,7 +5515,7 @@ if (
       "error",
       "Order Update Failed"
     );
-  }
+  } finally { endOrderAction(); }
 }}
         >
          <option style={{ backgroundColor: "#111", color: "#fff" }}>
@@ -5589,9 +5613,11 @@ if (
 ].includes(normalizeOrderStatus(order.order_status)) && (
   <button
     className="copy-confirmation-btn"
+    disabled={orderAction !== null}
+    aria-busy={orderAction?.id === order.id && orderAction?.kind === "link"}
     onClick={() => generatePayFastLinkForOrder(order)}
   >
-    Generate PayFast Link
+    {orderAction?.id === order.id && orderAction?.kind === "link" ? "Preparing payment link…" : "Generate PayFast Link"}
   </button>
 )}
   
@@ -6348,8 +6374,8 @@ if (
                   Cancel
                 </button>
 
-                <button type="submit" className="snack-notification-button">
-                  Confirm
+                <button type="submit" className="snack-notification-button" disabled={adminAuthBusy || !adminSessionReady} aria-busy={adminAuthBusy}>
+                  {adminAuthBusy ? "Signing in…" : !adminSessionReady ? "Preparing secure session…" : "Confirm"}
                 </button>
               </div>
             </form>
