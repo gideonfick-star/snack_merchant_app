@@ -162,3 +162,9 @@
 .my-orders{max-width:860px;margin:0 auto}.my-orders>p{margin:0 0 16px;color:var(--muted)}.my-order-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid var(--line);background:#fff;border-radius:10px;padding:14px;margin:10px 0}.my-order-row h3{overflow-wrap:anywhere}.my-order-row p{margin-top:5px;color:var(--muted)}.my-order-row button{min-height:44px}.mobile-nav.with-orders{grid-template-columns:repeat(5,minmax(0,1fr))}.mobile-nav.with-orders button{font-size:11px;padding:3px 1px}
 
 .order-history-panel{background:#fffdf8;border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0 24px;overflow-wrap:anywhere}.order-history-panel h2{margin:0 0 8px}.order-history-panel p{margin:8px 0}.order-history-panel form{display:grid;gap:12px;margin-top:12px;max-width:540px}.history-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.history-actions button{min-height:44px}.history-result{align-items:flex-start}.email-history-help{grid-column:1/-1;font-size:.85rem;color:var(--muted);margin:0}@media(max-width:600px){.order-history-panel{padding:12px}.history-actions{display:grid}.history-result{gap:8px}}
+
+/* URG3D: keep shopping navigation and basket accessible while browsing. */
+.customer-shopping-surface{--shop-header-height:130px}
+.site-header{position:sticky;top:0;z-index:8;box-shadow:0 2px 8px #211f1c26}
+.sidebar{top:calc(var(--shop-header-height) + 12px);max-height:calc(100dvh - var(--shop-header-height) - 24px)}
+#main-content,.checkout-summary{scroll-margin-top:calc(var(--shop-header-height) + 12px)}
