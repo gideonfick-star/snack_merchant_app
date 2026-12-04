@@ -30,10 +30,10 @@ function initialStatuses(p) {
   const e = new Error('Invalid delivery or payment selection.'); e.status = 400; throw e;
 }
 function publicOrder(row) {
-  return { id: row.id, order_number: row.order_number, order_type: row.order_type, payment_method: row.payment_method,
+  return { id: row.id, order_number: row.order_number, invoice_number: row.invoice_number, order_type: row.order_type, payment_method: row.payment_method,
     order_status: row.order_status, payment_status: row.payment_status, total_amount: row.total_amount, delivery_fee: row.delivery_fee };
 }
-const recoveryFields = 'id, order_number, order_type, payment_method, order_status, payment_status, total_amount, delivery_fee, checkout_request_hash';
+const recoveryFields = 'id, order_number, invoice_number, order_type, payment_method, order_status, payment_status, total_amount, delivery_fee, checkout_request_hash';
 async function findSubmission(pool, hash) {
   const result = await pool.query(`SELECT ${recoveryFields} FROM public.orders WHERE checkout_submission_hash = $1 LIMIT 1`, [hash]);
   return result.rows[0] || null;

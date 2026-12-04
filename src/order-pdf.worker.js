@@ -184,7 +184,7 @@ const isManualOrder = order.order_type === "Manual Order";
 
   doc.setFontSize(10);
   doc.setTextColor(0, 0, 0);
-  doc.text(`Invoice #: ${order.order_number}`, 145, 30);
+  doc.text(`Invoice #: ${order.invoice_number || order.order_number}`, 145, 30);
   doc.text(`Date: ${new Date(order.created_at).toLocaleString()}`, 145, 38);
 
   if (!isManualOrder) {
@@ -411,7 +411,7 @@ const paymentNotRequiredYet =
     doc.text(`Account Name: ${EFT_ACCOUNT_NAME}`, 20, paymentY + 38);
     doc.text(`Account Number: ${EFT_ACCOUNT_NUMBER}`, 20, paymentY + 46);
     doc.text(`Branch Code: ${EFT_BRANCH_CODE}`, 20, paymentY + 54);
-    doc.text(`Reference: ${order.order_number || ""}`, 20, paymentY + 62);
+    doc.text(`Reference: ${order.invoice_number || order.order_number || ""}`, 20, paymentY + 62);
 
     doc.text("For PayFast online payment, please use the secure payment link sent separately.", 20, paymentY + 68);
   }
@@ -500,7 +500,7 @@ const generateReceiptPDF = (order, logoBytes) => {
 
   doc.setFontSize(10);
   doc.setTextColor(0, 0, 0);
-  doc.text(`Receipt #: ${order.order_number}`, 135, 30);
+  doc.text(`Receipt #: ${order.invoice_number || order.order_number}`, 135, 30);
   doc.text(`Date: ${new Date().toLocaleString()}`, 135, 38);
 
   doc.setDrawColor(212, 175, 55);

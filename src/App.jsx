@@ -1563,7 +1563,7 @@ const buildCustomerConfirmationMessage = (order) => {
 
   const formatMoney = (value) => Number(value || 0).toFixed(2);
 
-  const orderSummary = `Order Number: ${order.order_number}
+  const orderSummary = `Invoice Number: ${order.invoice_number || order.order_number}
 Order Total: R${formatMoney(orderTotal)}${appliedCredit > 0 ? `
 Customer Credit Applied: R${formatMoney(appliedCredit)}
 Cash Payment Received: R${formatMoney(receivedCash)}${orderStatus !== "Cancelled" ? `
@@ -1583,7 +1583,7 @@ Delivery Address: ${order.delivery_address || "Not provided"}`
   Account Name: ${EFT_ACCOUNT_NAME}
   Account Number: ${EFT_ACCOUNT_NUMBER}
   Branch Code: ${EFT_BRANCH_CODE}
-  Reference / Payment Reference: ${order.order_number}`;
+  Reference / Payment Reference: ${order.invoice_number || order.order_number}`;
 
   if (
     appliedCredit > 0 &&
@@ -2204,7 +2204,7 @@ const submitEftOrder = async () => {
     const savedOrder = await saveOrderOnly();
 
 if (ISOLATED_INTEGRATION && !RECOVERY_ENABLED) clearSavedCustomerBasket();
-setOrderSuccessNumber(savedOrder.order_number);
+setOrderSuccessNumber(savedOrder.invoice_number || savedOrder.order_number);
 
 setOrderSuccessType(
   (savedOrder.order_type || customer.orderType) === "Collection" ? "collection" : "eft"
@@ -2251,7 +2251,7 @@ const payWithPayFast = async () => {
         return;
       }
       clearSavedCustomerBasket();
-      setOrderSuccessNumber(savedOrder.order_number);
+      setOrderSuccessNumber(savedOrder.invoice_number || savedOrder.order_number);
       setOrderSuccessType("fixture-payfast");
       setShowOrderSuccess(true);
       return;
@@ -4530,7 +4530,7 @@ ${data.get("eventDetails")}
     </div>
 
     <p className="order-success-note compact-popup">
-      Please use your Order Number as payment reference.
+      Please use your Invoice Number as payment reference.
     </p>
 
     <p className="order-success-note compact-popup">
@@ -5370,7 +5370,7 @@ ${data.get("eventDetails")}
     <div key={order.id} className="admin-order-card">
       <div className="admin-order-card-header">
         <div>
-          <h3>{order.order_number} {order.is_clearance && <span style={{color:'#d4af37',fontSize:12}}>NOVEMBER CLEARANCE</span>}</h3>
+          <h3>{order.invoice_number || order.order_number} {order.is_clearance && <span style={{color:'#d4af37',fontSize:12}}>NOVEMBER CLEARANCE</span>}</h3>
           <p>{new Date(order.created_at).toLocaleString()}</p>
         </div>
 
@@ -6156,7 +6156,7 @@ if (
     <li>Centurion Collection requests are subject to local stock availability.</li>
     <li>If local stock is unavailable, orders may be converted to PUDO Locker Delivery.</li>
     <li>PUDO Delivery orders require payment before dispatch.</li>
-    <li>Your Order Number must be used as your payment reference.</li>
+    <li>Your Invoice Number must be used as your payment reference.</li>
   </ul>
 </div>
 
@@ -6284,7 +6284,7 @@ if (
   <div className="eft-reference-box">
   <span className="eft-reference-label">Reference:</span>
   <span className="eft-reference-text">
-    Use your Order Number as the payment reference. Your Order Number will be provided after checkout.
+    Use your Invoice Number as the payment reference. Your Invoice Number will be provided after checkout.
   </span>
 </div>
   <p className="eft-static-note">
