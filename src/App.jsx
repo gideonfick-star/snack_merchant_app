@@ -196,8 +196,158 @@ function SnackNotification({ notification, onClose }) {
     </div>
   );
 }
+
+function TsmUnpaidCancellationConfirmation({order,onCancel,onConfirm}) {
+  const [confirmed,setConfirmed]=useState(false);
+
+  useEffect(()=>{
+    const onKeyDown=e=>{
+      if(e.key==="Escape"){
+        e.preventDefault();
+        onCancel();
+      }
+      if(e.key==="Tab"){
+        const dialog=document.getElementById("tsm-unpaid-cancel-dialog");
+        const controls=dialog?.querySelectorAll("button:not(:disabled),input:not(:disabled)");
+        if(!controls?.length)return;
+        const first=controls[0];
+        const last=controls[controls.length-1];
+
+        if(e.shiftKey&&document.activeElement===first){
+          e.preventDefault();
+          last.focus();
+        }else if(!e.shiftKey&&document.activeElement===last){
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener("keydown",onKeyDown);
+    return ()=>document.removeEventListener("keydown",onKeyDown);
+  },[onCancel]);
+
+  const reference=
+    order.invoice_number ||
+    order.invoiceNumber ||
+    order.display_order_number ||
+    order.displayOrderNumber ||
+    order.order_reference ||
+    order.order_number;
+
+  return (
+    <div className="tsm-cancel-overlay">
+      <div
+        id="tsm-unpaid-cancel-dialog"
+        className="tsm-cancel-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="tsm-cancel-title"
+        aria-describedby="tsm-cancel-description"
+      >
+        <header className="tsm-cancel-header">
+          THE SNACK MERCHANT
+        </header>
+
+        <div className="tsm-cancel-body">
+          <div className="tsm-cancel-icon">!</div>
+
+          <h2 id="tsm-cancel-title">
+            Cancel Unpaid Order
+          </h2>
+
+          <div className="tsm-cancel-reference">
+            {reference}
+            <strong>
+              R{Number(order.total_amount||0).toFixed(2)}
+            </strong>
+          </div>
+
+          <p id="tsm-cancel-description">
+            Confirm that you have checked PayFast and your
+            bank and that no payment has been received.
+          </p>
+
+          <p className="tsm-cancel-note">
+            Previously issued payment links may remain
+            payable. Any late payment will require
+            reconciliation.
+          </p>
+
+          <label className="tsm-cancel-checkbox">
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={e=>setConfirmed(e.target.checked)}
+            />
+            <span>
+              I confirm no payment has been received.
+            </span>
+          </label>
+
+          <div className="tsm-cancel-footer">
+            <button
+              type="button"
+              className="tsm-cancel-secondary"
+              onClick={onCancel}
+              autoFocus
+            >
+              Go Back
+            </button>
+
+            <button
+              type="button"
+              className="tsm-cancel-primary"
+              disabled={!confirmed}
+              onClick={()=>{
+                if(confirmed)onConfirm();
+              }}
+            >
+              Cancel Order
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [notification, setNotification] = useState(null);
+
+  const [tsmUnpaidConfirmation,setTsmUnpaidConfirmation]=useState(null);
+  const tsmUnpaidConfirmationRef=useRef(null);
+
+  const requestTsmUnpaidConfirmation=(order)=>{
+    if(tsmUnpaidConfirmationRef.current){
+      return Promise.resolve(false);
+    }
+
+    return new Promise(resolve=>{
+      const request={order,resolve};
+      tsmUnpaidConfirmationRef.current=request;
+      setTsmUnpaidConfirmation(request);
+    });
+  };
+
+  const finishTsmUnpaidConfirmation=(approved)=>{
+    const request=tsmUnpaidConfirmationRef.current;
+
+    if(!request)return;
+
+    tsmUnpaidConfirmationRef.current=null;
+    setTsmUnpaidConfirmation(null);
+    request.resolve(approved===true);
+  };
+
+  useEffect(()=>{
+    return ()=>{
+      const pending=tsmUnpaidConfirmationRef.current;
+      tsmUnpaidConfirmationRef.current=null;
+      if(pending)pending.resolve(false);
+    };
+  },[]);
+
   const [showAdminPinModal, setShowAdminPinModal] = useState(false);
 const [adminPinInput, setAdminPinInput] = useState("");
 
@@ -5444,7 +5594,15 @@ ${data.get("eventDetails")}
 </p>
       </div>
 
-      <div className="admin-order-actions">
+            {tsmUnpaidConfirmation &&
+       String(tsmUnpaidConfirmation.order.id)===String(order.id) && (
+        <TsmUnpaidCancellationConfirmation
+          order={tsmUnpaidConfirmation.order}
+          onCancel={()=>finishTsmUnpaidConfirmation(false)}
+          onConfirm={()=>finishTsmUnpaidConfirmation(true)}
+        />
+      )}
+      <div className="admin-order-actions tsm-aligned-order-actions">
         {orderAction?.id === order.id && orderAction?.kind === "status" && (
           <span role="status" aria-live="polite">Updating order…</span>
         )}
@@ -5584,13 +5742,7 @@ if (confirmEFT && !confirmSpecialEFT && appliedCreditCents > 0) {
 }
 
 if(newOrderStatus==="Cancelled" && order.checkout_submission_hash){
-  const confirmed=window.confirm(
-    "CANCEL UNPAID ORDER\n\n"+
-    order.order_number+
-    "\n\nConfirm that you have checked PayFast and your bank and no payment has been received.\n\n"+
-    "Any previously issued payment link may remain payable. A late payment will require reconciliation.\n\n"+
-    "Cancel this order?"
-  );
+  const confirmed=await requestTsmUnpaidConfirmation(order);
 
   if(!confirmed){
     await loadOrders();
@@ -5783,11 +5935,13 @@ if (
   </button>
 )}
   
-</div>
 
-      {!ISOLATED_INTEGRATION && <CustomerOrderAmendment order={order} apiBase={ADMIN_API_BASE_URL} onSaved={async (result) => { await loadOrders(); showNotification(`Order ${result.orderNumber} updated to revision ${result.revision}.`, "success", "Amendment Saved"); }} />}
+<div className="tsm-secondary-order-actions">
+{!ISOLATED_INTEGRATION && <CustomerOrderAmendment order={order} apiBase={ADMIN_API_BASE_URL} onSaved={async (result) => { await loadOrders(); showNotification(`Order ${result.orderNumber} updated to revision ${result.revision}.`, "success", "Amendment Saved"); }} />}
       {!ISOLATED_INTEGRATION && <CustomerCancellation order={order} apiBase={ADMIN_API_BASE_URL} onSaved={loadOrders} />}
       {!ISOLATED_INTEGRATION && <CustomerCreditApplication order={order} apiBase={ADMIN_API_BASE_URL} onSaved={loadOrders} />}
+</div>
+</div>
 
       {expandedOrderId === order.id && (
         <div className="admin-order-items">
