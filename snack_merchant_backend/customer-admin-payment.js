@@ -44,7 +44,7 @@ async function confirmManualPayment(pool,id,expected){return locked(pool,id,asyn
  const {rows:[order]}=await db.query("UPDATE public.orders SET payment_status='Paid',order_status='Paid',payment_method=$2,amount_paid=$3,updated_at=CURRENT_TIMESTAMP WHERE id=$1 RETURNING *",[id,actualMethod,breakdown.cashRequiredCents/100]);
  return order;
 },true);}
-async function adminStatus(pool,id,next){return locked(pool,id,async(db,o)=>{
+async function adminStatus(pool,id,next,confirmation={}){return locked(pool,id,async(db,o)=>{
  // Ordinary fulfilment statuses do not verify or change payment status.
  // Paid must use the manual confirmation handler. Cancellation remains separate.
  if(next==='Paid')fail('Use the Admin payment confirmation workflow.');
@@ -66,8 +66,51 @@ async function adminStatus(pool,id,next){return locked(pool,id,async(db,o)=>{
  }
  if(o.order_status==='Cancelled'&&next!=='Cancelled')fail('Cancelled orders cannot be reopened.');
  if(next==='Cancelled'){
-  if(o.payment_status==='Paid'||cents(o.amount_paid??0)>0||cents(o.credit_applied??0)>0)fail('Paid orders require the existing reconciliation workflow.');
-  await noAttempt(db,id);
+  if(o.order_status==='Cancelled' && o.payment_status==='Cancelled'){
+   return {
+    id:o.id,
+    order_number:o.order_number,
+    order_status:'Cancelled',
+    payment_status:'Cancelled'
+   };
+  }
+
+  if(!unpaid(o) ||
+     cents(o.credit_applied??0)>0 ||
+     cents(o.amount_refunded??0)>0 ||
+     cents(o.amount_credited??0)>0 ||
+     ['Paid','Ready for Collection','Dispatched','Collected','Delivered','Collected / Dispatched','Closed'].includes(o.order_status)){
+   fail('Paid, credited or fulfilled orders require the existing reconciliation workflow.');
+  }
+
+  if(o.stock_sync_status==='PROCESSED'){
+   fail('Stock has already been processed. Use the existing reconciliation workflow.');
+  }
+
+  if(confirmation.confirmUnpaidCancellation!==true){
+   fail('Confirm that no payment has been received before cancelling.');
+  }
+
+  if(confirmation.expectedRevision!==Number(o.revision_number||0) ||
+     confirmation.expectedTotalCents!==cents(o.total_amount)){
+   fail('Order details changed. Refresh the order before cancelling.');
+  }
+
+  const {rows:[attempt]}=await db.query(
+   'SELECT provider_payment_id FROM public.customer_payment_attempts WHERE order_id=$1',
+   [id]
+  );
+
+  if(attempt && attempt.provider_payment_id){
+   fail('A verified PayFast payment exists. Reconciliation is required.');
+  }
+
+  const {rows:[saved]}=await db.query(
+   "UPDATE public.orders SET order_status='Cancelled',payment_status='Cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=$1 RETURNING id,order_number,order_status,payment_status",
+   [id]
+  );
+
+  return saved;
  }
  const {rows:[order]}=await db.query('UPDATE public.orders SET order_status=$2,updated_at=CURRENT_TIMESTAMP WHERE id=$1 RETURNING id,order_number,order_status',[id,next]);return order;
 });}

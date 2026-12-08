@@ -5583,6 +5583,21 @@ if (confirmEFT && !confirmSpecialEFT && appliedCreditCents > 0) {
     }
 }
 
+if(newOrderStatus==="Cancelled" && order.checkout_submission_hash){
+  const confirmed=window.confirm(
+    "CANCEL UNPAID ORDER\n\n"+
+    order.order_number+
+    "\n\nConfirm that you have checked PayFast and your bank and no payment has been received.\n\n"+
+    "Any previously issued payment link may remain payable. A late payment will require reconciliation.\n\n"+
+    "Cancel this order?"
+  );
+
+  if(!confirmed){
+    await loadOrders();
+    return;
+  }
+}
+
 const response = confirmSpecialEFT
   ? await axios.post(
       `${ADMIN_API_BASE_URL}/clearance-orders/${order.id}/reconcile`,
@@ -5604,7 +5619,13 @@ const response = confirmSpecialEFT
         confirmedOutstandingCents: outstandingCashCents
     } : {})
 }
-        : { orderStatus: newOrderStatus, ...(confirmedDeliveryAddress ? {deliveryAddress: confirmedDeliveryAddress.trim()} : {}) },
+        : { orderStatus: newOrderStatus,
+          ...(newOrderStatus==="Cancelled" ? {
+            confirmUnpaidCancellation:true,
+            expectedRevision:Number(order.revision_number||0),
+            expectedTotalCents:Math.round(Number(order.total_amount)*100)
+          } : {}),
+          ...(confirmedDeliveryAddress ? {deliveryAddress: confirmedDeliveryAddress.trim()} : {}) },
       { withCredentials: true }
     );
 

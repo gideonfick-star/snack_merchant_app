@@ -1586,7 +1586,7 @@ app.patch("/orders/:id/admin-status", requireAdminAuth, async (req, res) => {
           (orderStatus==='Awaiting Payment' && current.order_status==='Converted to PUDO Delivery') ||
           (orderStatus==='Collection Approved' && current.order_status==='Pending Stock Confirmation' && current.payment_method==='Pending after stock confirmation')
         );
-        const order=collectionTransition ? await service.collectionUpdate(pool,id,orderStatus,req.body?.deliveryAddress) : await service.adminStatus(pool,id,orderStatus);
+        const order=collectionTransition ? await service.collectionUpdate(pool,id,orderStatus,req.body?.deliveryAddress) : await service.adminStatus(pool,id,orderStatus,req.body||{});
         return res.json({success:true,order});
       } catch(err) {return res.status(err.status||500).json({success:false,error:err.status?err.message:'Order update could not be confirmed.'});}
     }
@@ -2368,7 +2368,11 @@ if (!updatedOrder) {
         providerPaymentId:String(itn.pf_payment_id||''),
         amount:paymentAmount
       });
-      return res.status(409).send('Cancelled order: payment requires reconciliation');
+      await require("./customer-payfast-gateway").recordPaymentReconciliation(
+        pool,orderNumber,itn,"PAYMENT_AFTER_CANCELLATION"
+      );
+
+      return res.status(200).send('Cancelled order: payment recorded for reconciliation');
     }
 
     return res.status(200).send('Order already cancelled');

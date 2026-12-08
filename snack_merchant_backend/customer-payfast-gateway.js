@@ -32,13 +32,36 @@ async function recordVerifiedPayment(pool,order,itn){
 }
 // Keep provider binding and the Paid transition in one database transaction.
 // The caller must already have verified the entire ITN with PayFast.
+async function recordPaymentReconciliation(db,orderNumber,itn,reason){
+ const providerId=String(itn.pf_payment_id||'').trim();
+ const amountCents=Math.round(Number(itn.amount_gross)*100);
+
+ if(!/^[A-Za-z0-9_-]{1,100}$/.test(providerId)||
+    !Number.isSafeInteger(amountCents)||
+    amountCents<=0){
+  throw new Error('Invalid verified reconciliation payment');
+ }
+
+ await db.query(
+  `INSERT INTO public.payfast_payment_reconciliation
+   (source_app,order_number,provider_payment_id,amount_cents,reason)
+   VALUES('CUSTOMER',$1,$2,$3,$4)
+   ON CONFLICT(source_app,order_number,provider_payment_id)
+   DO NOTHING`,
+  [orderNumber,providerId,amountCents,reason]
+ );
+}
+
 async function reconcileVerifiedPayment(pool,order,itn,markPaid){
  const client=await pool.connect();
  try{
   await client.query('BEGIN');
   const {rows:[current]}=await client.query('SELECT id, order_number, total_amount, credit_applied, payment_method, payment_status, order_status FROM public.orders WHERE id = $1 FOR UPDATE',[order.id]);
   if(current && (current.order_status==='Cancelled'||current.payment_status==='Cancelled')){
-   await client.query('ROLLBACK');
+   await recordPaymentReconciliation(
+    client,current.order_number,itn,'PAYMENT_AFTER_CANCELLATION'
+   );
+   await client.query('COMMIT');
    console.error('VERIFIED LATE PAYFAST PAYMENT REQUIRES RECONCILIATION',{
     orderNumber:current.order_number,
     providerPaymentId:String(itn.pf_payment_id||''),
@@ -53,4 +76,4 @@ async function reconcileVerifiedPayment(pool,order,itn,markPaid){
   await client.query('COMMIT');return result;
  }catch(err){try{await client.query('ROLLBACK');}catch{}throw err;}finally{client.release();}
 }
-module.exports={buildPaymentUrl,startPayment,recordVerifiedPayment,reconcileVerifiedPayment};
+module.exports={buildPaymentUrl,startPayment,recordVerifiedPayment,reconcileVerifiedPayment,recordPaymentReconciliation};
