@@ -5916,6 +5916,7 @@ if (
 )}
 
 
+<div className="tsm-secondary-order-actions">
 {![
   "Paid",
   "Ready for Collection",
@@ -5934,9 +5935,7 @@ if (
     {orderAction?.id === order.id && orderAction?.kind === "link" ? "Preparing payment link…" : "Generate PayFast Link"}
   </button>
 )}
-  
 
-<div className="tsm-secondary-order-actions">
 {!ISOLATED_INTEGRATION && <CustomerOrderAmendment order={order} apiBase={ADMIN_API_BASE_URL} onSaved={async (result) => { await loadOrders(); showNotification(`Order ${result.orderNumber} updated to revision ${result.revision}.`, "success", "Amendment Saved"); }} />}
       {!ISOLATED_INTEGRATION && <CustomerCancellation order={order} apiBase={ADMIN_API_BASE_URL} onSaved={loadOrders} />}
       {!ISOLATED_INTEGRATION && <CustomerCreditApplication order={order} apiBase={ADMIN_API_BASE_URL} onSaved={loadOrders} />}
