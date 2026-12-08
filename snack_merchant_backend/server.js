@@ -2335,6 +2335,8 @@ END,
     updated_at = CURRENT_TIMESTAMP
   WHERE order_number = $3
   AND payment_status IS DISTINCT FROM 'Paid'
+  AND payment_status IS DISTINCT FROM 'Cancelled'
+  AND order_status IS DISTINCT FROM 'Cancelled'
 RETURNING *
   `,
   [newPaymentStatus, newOrderStatus, orderNumber]
@@ -2347,6 +2349,31 @@ if(!updateResult){
   return res.status(409).send("Payment requires manual reconciliation");
 }
 const updatedOrder = updateResult.rows[0];
+
+if (!updatedOrder) {
+  const lateCheck = await pool.query(
+    'SELECT order_status,payment_status FROM public.orders WHERE order_number=$1',
+    [orderNumber]
+  );
+
+  const current = lateCheck.rows[0];
+
+  if (current && (
+    current.order_status === 'Cancelled' ||
+    current.payment_status === 'Cancelled'
+  )) {
+    if (paymentStatus === 'COMPLETE') {
+      console.error('VERIFIED LATE PAYFAST PAYMENT REQUIRES RECONCILIATION',{
+        orderNumber,
+        providerPaymentId:String(itn.pf_payment_id||''),
+        amount:paymentAmount
+      });
+      return res.status(409).send('Cancelled order: payment requires reconciliation');
+    }
+
+    return res.status(200).send('Order already cancelled');
+  }
+}
 if (
   paymentStatus === "COMPLETE" &&
   updatedOrder &&

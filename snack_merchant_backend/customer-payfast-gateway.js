@@ -36,7 +36,16 @@ async function reconcileVerifiedPayment(pool,order,itn,markPaid){
  const client=await pool.connect();
  try{
   await client.query('BEGIN');
-  const {rows:[current]}=await client.query('SELECT id, order_number, total_amount, credit_applied, payment_method, payment_status FROM public.orders WHERE id = $1 FOR UPDATE',[order.id]);
+  const {rows:[current]}=await client.query('SELECT id, order_number, total_amount, credit_applied, payment_method, payment_status, order_status FROM public.orders WHERE id = $1 FOR UPDATE',[order.id]);
+  if(current && (current.order_status==='Cancelled'||current.payment_status==='Cancelled')){
+   await client.query('ROLLBACK');
+   console.error('VERIFIED LATE PAYFAST PAYMENT REQUIRES RECONCILIATION',{
+    orderNumber:current.order_number,
+    providerPaymentId:String(itn.pf_payment_id||''),
+    amount:Number(itn.amount_gross)
+   });
+   return null;
+  }
   if(!current||current.order_number!==order.order_number||current.payment_method!=='PayFast'||expectedGatewayCents(current)!==Math.round(Number(itn.amount_gross)*100)||!await recordVerifiedPayment(client,current,itn)){
    await client.query('ROLLBACK');return null;
   }
