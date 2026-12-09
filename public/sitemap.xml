@@ -1,58 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://www.thesnackmerchant.co.za/</loc>
-    <lastmod>2026-06-29</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-
-<url>
-  <loc>https://www.thesnackmerchant.co.za/shop</loc>
-  <lastmod>2026-06-29</lastmod>
-  <changefreq>weekly</changefreq>
-  <priority>0.9</priority>
-</url>
-
-  <url>
-    <loc>https://www.thesnackmerchant.co.za/premium-nuts</loc>
-    <lastmod>2026-06-29</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <url>
-    <loc>https://www.thesnackmerchant.co.za/dried-fruit</loc>
-    <lastmod>2026-06-29</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <url>
-    <loc>https://www.thesnackmerchant.co.za/seeds-health</loc>
-    <lastmod>2026-06-29</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <url>
-    <loc>https://www.thesnackmerchant.co.za/chocolate-yoghurt</loc>
-    <lastmod>2026-06-29</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>https://www.thesnackmerchant.co.za/honey</loc>
-    <lastmod>2026-06-29</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>https://www.thesnackmerchant.co.za/gift-packs</loc>
-    <lastmod>2026-06-29</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.thesnackmerchant.co.za/</loc></url>
+  <url><loc>https://www.thesnackmerchant.co.za/premium-nuts</loc></url>
+  <url><loc>https://www.thesnackmerchant.co.za/dried-fruit</loc></url>
+  <url><loc>https://www.thesnackmerchant.co.za/seeds-health</loc></url>
+  <url><loc>https://www.thesnackmerchant.co.za/chocolate-yoghurt</loc></url>
+  <url><loc>https://www.thesnackmerchant.co.za/honey</loc></url>
+  <url><loc>https://www.thesnackmerchant.co.za/gift-packs</loc></url>
 </urlset>

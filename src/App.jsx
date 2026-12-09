@@ -1,6 +1,7 @@
+import { SEO_BASE, SEO_PAGES } from "./tsm-seo-pages.mjs";
 import { catalog, supplierWholesalePrices, CUSTOMER_PRODUCT_OPTIONS, calculateSellingPrice } from "../snack_merchant_backend/customer-catalogue.mjs";
 import { useEffect, useMemo, useState, useRef } from "react";
-import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import { Routes, Route, Link, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import "./App.css";
 import ReactGA from "react-ga4";
@@ -670,76 +671,19 @@ const [manualOrder, setManualOrder] = useState({
 }, []);
 // SEO metadata for category pages
 useEffect(() => {
-  const seoPages = {
-    "/premium-nuts": {
-      title: "Buy Nuts Online South Africa | Premium Nuts | The Snack Merchant",
-      description:
-        "Shop premium nuts online including cashews, almonds, macadamias, peanuts and mixed nuts. Nationwide delivery across South Africa and collection in Centurion.",
-    },
-    "/dried-fruit": {
-      title: "Buy Dried Fruit Online South Africa | The Snack Merchant",
-      description:
-        "Shop dried fruit and fruit snacks online from The Snack Merchant. Quality dried fruit with nationwide delivery across South Africa and collection in Centurion.",
-    },
-    "/seeds-health": {
-      title: "Seeds & Healthy Snacks Online South Africa | The Snack Merchant",
-      description:
-        "Shop seeds and healthy pantry snacks online from The Snack Merchant. Nationwide delivery across South Africa and collection in Centurion.",
-    },
-    "/chocolate-yoghurt": {
-      title: "Chocolate & Yoghurt Treats Online | The Snack Merchant",
-      description:
-        "Shop chocolate and yoghurt-coated treats online from The Snack Merchant. Delicious snack treats delivered nationwide across South Africa.",
-    },
-    "/honey": {
-      title: "Buy Honey Online South Africa | The Snack Merchant",
-      description:
-        "Shop quality honey online from The Snack Merchant with nationwide delivery across South Africa and collection available in Centurion.",
-    },
-    "/gift-packs": {
-      title: "Corporate Gifts & Snack Gift Packs South Africa | The Snack Merchant",
-      description:
-        "Shop snack gift packs, nut and dried fruit gifts and corporate gifting options from The Snack Merchant. Nationwide delivery across South Africa.",
-    },
-  };
-
-  const seo = seoPages[location.pathname];
-
- if (seo) {
+  const pagePath = Object.hasOwn(SEO_PAGES, location.pathname) ? location.pathname : "/";
+  const seo = SEO_PAGES[pagePath];
+  const url = SEO_BASE + pagePath;
   document.title = seo.title;
-
-  const description = document.querySelector('meta[name="description"]');
-  if (description) {
-    description.setAttribute("content", seo.description);
-  }
-
-  const canonical = document.querySelector('link[rel="canonical"]');
-  if (canonical) {
-    canonical.setAttribute(
-      "href",
-      `https://www.thesnackmerchant.co.za${location.pathname}`
-    );
-  }
-} else {
-  document.title =
-    "The Snack Merchant | Nuts, Dried Fruit, Corporate Gifts & Snack Packs South Africa";
-
-  const description = document.querySelector('meta[name="description"]');
-  if (description) {
-    description.setAttribute(
-      "content",
-      "Shop premium nuts, dried fruit, seeds, trail mixes, corporate gifts, snack packs, school snack packs, hampers and gourmet treats. Nationwide delivery across South Africa. Collection available in Centurion."
-    );
-  }
-
-  const canonical = document.querySelector('link[rel="canonical"]');
-  if (canonical) {
-    canonical.setAttribute(
-      "href",
-      "https://www.thesnackmerchant.co.za/"
-    );
-  }
-}
+  for (const [selector, attribute, value] of [
+    ['meta[name="description"]', 'content', seo.description],
+    ['link[rel="canonical"]', 'href', url],
+    ['meta[property="og:url"]', 'content', url],
+    ['meta[property="og:title"]', 'content', seo.title],
+    ['meta[property="og:description"]', 'content', seo.description],
+    ['meta[name="twitter:title"]', 'content', seo.title],
+    ['meta[name="twitter:description"]', 'content', seo.description],
+  ]) document.querySelector(selector)?.setAttribute(attribute, value);
 }, [location.pathname]);
   const [showShop, setShowShop] = useState(false);
   const [legacyCheckout, setLegacyCheckout] = useState(false);
@@ -4006,12 +3950,7 @@ setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 0);
           <h2>Explore our premium snack range</h2>
 
           <div className="brand-product-grid">
-            {productHighlights.map((item) => (
-              <button
-                type="button"
-                key={item.title}
-                className="brand-product-card"
-onClick={() => {
+            {productHighlights.map((item) => {
   const pageMap = {
     "Premium Nuts": "premium-nuts",
     "Dried Fruit": "dried-fruit",
@@ -4021,22 +3960,49 @@ onClick={() => {
     "Gift Packs & Events": "gift-packs"
   };
 
-const targetPage = pageMap[item.title];
+  const targetPage = pageMap[item.title];
 
-window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  if (!targetPage) {
+    return (
+      <div key={item.title} className="brand-product-card">
+        <img src={item.image} alt={item.title} />
+        <span>{item.title}</span>
+      </div>
+    );
+  }
 
-setTimeout(() => {
-  setSelectedCategoryPage(targetPage);
-  navigate(`/${targetPage}`);
-  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-}, 0);
-}}
-              >
-                <img
-                 src={item.image} alt={item.title} />
-                <span>{item.title}</span>
-              </button>
-            ))}
+  return (
+    <Link
+      key={item.title}
+      to={`/${targetPage}`}
+      className="brand-product-card"
+      style={{
+        textDecoration: "none",
+        color: "inherit",
+        font: "inherit",
+        textAlign: "center"
+      }}
+      onClick={(event) => {
+        if (
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          event.altKey ||
+          event.button !== 0
+        ) return;
+
+        window.scrollTo({
+          top: 0,
+          left: 0,
+          behavior: "auto"
+        });
+      }}
+    >
+      <img src={item.image} alt={item.title} />
+      <span>{item.title}</span>
+    </Link>
+  );
+})}
           </div>
         </section>
 

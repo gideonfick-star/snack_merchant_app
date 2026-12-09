@@ -108,6 +108,30 @@
       "destination": "https://snack-merchant-app.onrender.com/orders/:id/credit-application"
     },
     {
+      "source": "/premium-nuts",
+      "destination": "/seo-pages/premium-nuts.html"
+    },
+    {
+      "source": "/dried-fruit",
+      "destination": "/seo-pages/dried-fruit.html"
+    },
+    {
+      "source": "/seeds-health",
+      "destination": "/seo-pages/seeds-health.html"
+    },
+    {
+      "source": "/chocolate-yoghurt",
+      "destination": "/seo-pages/chocolate-yoghurt.html"
+    },
+    {
+      "source": "/honey",
+      "destination": "/seo-pages/honey.html"
+    },
+    {
+      "source": "/gift-packs",
+      "destination": "/seo-pages/gift-packs.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/"
     }
